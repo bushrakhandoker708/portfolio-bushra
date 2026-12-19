@@ -1,27 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/transition";
 import { profile, interests } from "../data/profile";
 import { education } from "../data/education";
 import { relevia } from "../data/research";
 import { projects } from "../data/projects";
 import { capabilities } from "../data/skills";
-import { achievements } from "../data/achievements";
+import { achievements, additionalAchievements, experience } from "../data/achievements";
 import { experiments } from "../data/lab";
-import { SITE_URL, repoTree } from "../data/site";
-
-// Repositories a reviewer is most likely to want, research first.
-const REPOS = [
-  ["relevia-research", "Relevia research: protocols, notebooks, results, tests"],
-  ["relevia", "Relevia application: React and WebLLM"],
-  ["wine-quality-classification", "Comparative classifier study"],
-  ["HEXALOCK", "Team embedded-systems project (Stateflow)"],
-  ["study-buddy", "Browser-based maths graphing and study tools"],
-  ["bushal", "Full-stack e-commerce with an analytics service"],
-];
+import { SITE_URL } from "../data/site";
 
 function CvSection({ title, children }) {
   return (
-    <section className="grid gap-3 border-t border-rule py-6 md:grid-cols-[12rem_1fr] md:gap-8">
-      <h2 className="font-mono text-xs uppercase tracking-label text-faint md:pt-1">{title}</h2>
+    <section className="grid gap-3 border-t border-rule py-6 md:grid-cols-[11rem_1fr] md:gap-7">
+      <h2 className="font-body text-base font-semibold text-ink md:pt-1">{title}</h2>
       <div>{children}</div>
     </section>
   );
@@ -29,23 +19,20 @@ function CvSection({ title, children }) {
 
 export default function Cv() {
   return (
-    <div className="wrap max-w-4xl pb-10 pt-12 sm:pt-16">
+    <div className="wrap max-w-5xl pb-10 pt-12 sm:pt-16">
       <header className="mb-8">
         <h1 className="text-4xl font-medium">{profile.name}</h1>
-        <p className="mt-2 text-muted">
-          {profile.role}, {profile.affiliation} · {profile.location}
+        <p className="mt-2 text-muted">{profile.role}, {profile.affiliation} · {profile.location}</p>
+        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.links.github}>GitHub</a>
+          <a href={SITE_URL}>Portfolio</a>
         </p>
-        <p className="mt-1 text-sm text-muted">
-          <a href={`mailto:${profile.email}`}>{profile.email}</a> ·{" "}
-          <a href={profile.links.github}>{profile.links.github.replace("https://", "")}</a>
-        </p>
-        <div className="no-print mt-6 flex flex-wrap gap-3">
+        <div className="no-print mt-5">
           {profile.links.cvPdf ? (
-            <a href={profile.links.cvPdf} className="btn btn-primary" download>
-              Download PDF
-            </a>
+            <a href={profile.links.cvPdf} className="btn btn-primary" download>Download PDF</a>
           ) : (
-            <p className="text-sm text-muted">A PDF version is being prepared. This page prints cleanly in the meantime.</p>
+            <button type="button" className="btn btn-quiet" onClick={() => window.print()}>Print or save as PDF</button>
           )}
         </div>
       </header>
@@ -55,112 +42,97 @@ export default function Cv() {
       </CvSection>
 
       <CvSection title="Education">
-        <ul className="space-y-4">
+        <ul className="space-y-5">
           {education.map((e) => (
             <li key={e.award}>
               <p className="font-medium text-ink">{e.award}</p>
-              <p className="text-sm text-muted">
-                {e.institution}
-                {e.detail ? ` · ${e.detail}` : ""} · {e.status === "current" ? e.period : "Completed"}
-              </p>
-              {e.modules && <p className="mt-1 text-sm text-faint">Modules: {e.modules.join(", ")}</p>}
+              <p className="mt-1 text-muted">{e.institution}{e.detail ? ` · ${e.detail}` : ""}</p>
+              <p className="mt-1 text-sm text-faint">{e.period || "Completed"}</p>
+              {e.modules && <p className="mt-2 text-sm text-muted">{e.modulesNote} {e.modules.join("; ")}.</p>}
             </li>
           ))}
         </ul>
       </CvSection>
 
-      <CvSection title="Research">
-        <p className="font-medium text-ink">
-          <Link to="/research/relevia" className="text-ink">
-            {relevia.title}
-          </Link>
-        </p>
-        <p className="text-sm text-faint">Independent project · {relevia.period}</p>
-        <ul className="list-dash mt-2 space-y-1 text-sm text-muted">
-          <li>Controlled A/B prompting study on a pinned Qwen2.5-1.5B-Instruct model with frozen, hashed configurations.</li>
-          <li>
-            Pilot result reported as inconclusive: relevance difference +0.125 (95% interval −0.875 to +1.125, n = 8, unblinded agent
-            ratings).
-          </li>
-          <li>
-            Conversation-level partitioning with leakage checks. Quarantined a historical dataset after finding a mislabelled licence.
-          </li>
-          <li>
-            Safety-routing evaluation on a held-out set frozen in advance: urgent-case recall rose from 9/24 to 18/24 with no false
-            positives (synthetic, agent-labelled cases; not clinical validation).
-          </li>
-          <li>Latency analysis that identified a system-standby confound behind an apparent speed advantage.</li>
-          <li>Not yet done: blinded human ratings, LoRA adaptation, in-browser benchmarks.</li>
+      <CvSection title="Research project">
+        <p className="font-medium text-ink"><Link to="/research/relevia" className="text-ink">{relevia.title}</Link></p>
+        <p className="mt-1 text-sm text-faint">Independent project · {relevia.period}</p>
+        <ul className="list-dash mt-3 space-y-2 text-muted">
+          <li>Built a Python experiment pipeline comparing minimal and developed prompts on Qwen2.5-1.5B-Instruct, with recorded configurations and conversation-level data splits.</li>
+          <li>Ran an exploratory prompting pilot and a larger generation study. An independently rated improvement in response quality has not yet been established.</li>
+          <li>Evaluated rule-based urgent-message routing on synthetic cases and investigated filtering of generated replies. These are development tests, not independent safety or clinical validation.</li>
+          <li>Measured WebLLM inference on one laptop, separating model startup, time to first token and decoding throughput. Independent human ratings, broader device testing and a controlled fine-tuning comparison remain future work.</li>
         </ul>
+        <p className="mt-3 text-sm text-faint">Implementation and documentation were developed with AI coding-assistant support, as disclosed in the project repository.</p>
       </CvSection>
 
-      <CvSection title="ML experiments">
-        <ul className="space-y-3">
-          {experiments.map((e) => (
-            <li key={e.slug}>
-              <p className="font-medium text-ink">
-                <Link to={`/ml-lab/${e.slug}`} className="text-ink">
-                  {e.title}
-                </Link>{" "}
-                <span className="text-sm font-normal text-faint">· {e.period}</span>
-              </p>
-              <p className="text-sm text-muted">{e.summary}</p>
-            </li>
-          ))}
-        </ul>
+      <CvSection title="Further studies">
+        <p><Link to="/research/diffusion">MNIST diffusion denoising</Link> · Compared two PyTorch models across 10,000 test images. Adding a Transformer lowered the overall error at all three noise levels, but stroke error rose at two of them.</p>
+        <p className="mt-3"><Link to="/research/brfss">BRFSS</Link> · Reviewing evaluation protocols across health survey studies.</p>
+        <p className="mt-3"><Link to="/projects/wayletter">WayLetter</Link> and <Link to="/projects#smaller">BookVerse</Link> · Android event scheduling and Laravel community software.</p>
       </CvSection>
-
-      <CvSection title="Projects">
-        <ul className="space-y-3">
+      <CvSection title="Software and ML projects">
+        <ul className="space-y-5">
           {projects.map((p) => (
             <li key={p.slug}>
-              <p className="font-medium text-ink">
-                <Link to={`/projects/${p.slug}`} className="text-ink">
-                  {p.title}
-                </Link>{" "}
-                <span className="text-sm font-normal text-faint">· {p.period}</span>
-              </p>
-              <p className="text-sm text-muted">{p.summary}</p>
+              <p className="font-medium text-ink"><Link to={`/projects/${p.slug}`} className="text-ink">{p.title}</Link></p>
+              <p className="mt-1 text-sm text-faint">{p.kind} · {p.period}</p>
+              <p className="mt-2 text-muted">{p.summary}</p>
+            </li>
+          ))}
+          {experiments.map((e) => (
+            <li key={e.slug}>
+              <p className="font-medium text-ink"><Link to={`/projects/${e.slug}`} className="text-ink">{e.title}</Link></p>
+              <p className="mt-1 text-sm text-faint">University coursework · {e.period}</p>
+              <p className="mt-2 text-muted">{e.summary}</p>
             </li>
           ))}
         </ul>
       </CvSection>
 
       <CvSection title="Technical skills">
-        <dl className="space-y-1 text-sm">
+        <dl className="space-y-3">
           {capabilities.map((c) => (
-            <div key={c.area} className="grid gap-1 sm:grid-cols-[13rem_1fr]">
-              <dt className="text-ink">{c.area}</dt>
-              <dd className="text-muted">{c.items.join(", ")}</dd>
+            <div key={c.area}>
+              <dt className="font-medium text-ink">{c.area}</dt>
+              <dd className="mt-1 text-muted">{c.items.join(", ")}</dd>
             </div>
           ))}
         </dl>
       </CvSection>
 
-      <CvSection title="Repositories">
-        <ul className="space-y-1 text-sm text-muted">
-          {REPOS.map(([repo, what]) => (
-            <li key={repo}>
-              <a href={repoTree(repo)} className="num">
-                {repo}
-              </a>{" "}
-              · {what}
+      <CvSection title="Achievements and awards">
+        <ul className="space-y-5">
+          {achievements.map((a) => (
+            <li key={a.title}>
+              <p className="font-medium text-ink">{a.title} <span className="font-normal text-faint">· {a.year}</span></p>
+              <p className="mt-2 text-muted">{a.detail}</p>
             </li>
           ))}
-          <li>
-            Portfolio: <a href={SITE_URL}>{SITE_URL.replace("https://", "")}</a>
-          </li>
         </ul>
       </CvSection>
 
-      <CvSection title="Earlier achievements">
-        <ul className="space-y-1 text-sm text-muted">
-          {achievements.map((a) => (
-            <li key={a.title}>
-              <span className="num text-faint">{a.year}</span> {a.title}: {a.detail}
+      <CvSection title="Leadership and experience">
+        <ul className="space-y-5">
+          {experience.map((e) => (
+            <li key={e.title}>
+              <p className="font-medium text-ink">{e.title}</p>
+              <p className="mt-1 text-sm text-faint">{e.organisation} · {e.period}</p>
+              <p className="mt-2 text-muted">{e.detail}</p>
             </li>
           ))}
         </ul>
+      </CvSection>
+
+      <CvSection title="Further awards">
+        <dl className="space-y-4">
+          {additionalAchievements.map((a) => (
+            <div key={a.title}>
+              <dt className="font-medium text-ink">{a.title}</dt>
+              <dd className="mt-2 text-muted">{a.detail}</dd>
+            </div>
+          ))}
+        </dl>
       </CvSection>
     </div>
   );
