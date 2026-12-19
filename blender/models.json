@@ -1,0 +1,164 @@
+{
+  "locker": {
+    "triangles": 22268,
+    "parts": 40,
+    "atlas": 2048,
+    "blenderKB": 2983,
+    "webModelKB": 206,
+    "webTextureKB": 143,
+    "stillKB": 284
+  },
+  "minis": {
+    "triangles": 65508,
+    "parts": 13,
+    "atlas": 2048,
+    "blenderKB": 4476,
+    "webModelKB": 515,
+    "webTextureKB": 492,
+    "stillKB": 30
+  },
+  "letter": {
+    "triangles": 103718,
+    "parts": 11,
+    "atlas": 2048,
+    "blenderKB": 4536,
+    "webModelKB": 670,
+    "webTextureKB": 154,
+    "stillKB": 228
+  },
+  "shop": {
+    "triangles": 39172,
+    "parts": 4,
+    "atlas": 2048,
+    "blenderKB": 4053,
+    "webModelKB": 306,
+    "webTextureKB": 239,
+    "stillKB": 265
+  },
+  "laptop": {
+    "triangles": 23848,
+    "parts": 6,
+    "atlas": 2048,
+    "blenderKB": 2949,
+    "webModelKB": 178,
+    "webTextureKB": 191,
+    "stillKB": 68
+  },
+  "library": {
+    "triangles": 43640,
+    "parts": 6,
+    "atlas": 2048,
+    "blenderKB": 3446,
+    "webModelKB": 352,
+    "webTextureKB": 185,
+    "stillKB": 298
+  },
+  "study": {
+    "triangles": 32034,
+    "parts": 3,
+    "atlas": 2048,
+    "blenderKB": 2695,
+    "webModelKB": 214,
+    "webTextureKB": 178,
+    "stillKB": 244
+  },
+  "relevia": {
+    "triangles": 53296,
+    "parts": 3,
+    "atlas": 2048,
+    "blenderKB": 4299,
+    "webModelKB": 581,
+    "webTextureKB": 341,
+    "stillKB": 137
+  },
+  "atelier": {
+    "triangles": 34004,
+    "parts": 1,
+    "atlas": 2048,
+    "blenderKB": 3943,
+    "webModelKB": 231,
+    "webTextureKB": 296,
+    "stillKB": 69
+  },
+  "hall": {
+    "triangles": 1428,
+    "parts": 1,
+    "atlas": 2048,
+    "blenderKB": 1683,
+    "webModelKB": 14,
+    "webTextureKB": 41,
+    "stillKB": 57
+  },
+  "locker-real": {
+    "triangles": 22268,
+    "parts": 40,
+    "atlas": 4096,
+    "blenderKB": 8889,
+    "webModelKB": 206,
+    "webTextureKB": 421,
+    "stillKB": 312
+  },
+  "shop-real": {
+    "triangles": 231120,
+    "parts": 5,
+    "atlas": 4096,
+    "blenderKB": 17175,
+    "webModelKB": 1236,
+    "webTextureKB": 762,
+    "stillKB": 313
+  },
+  "atelier-real": {
+    "triangles": 180400,
+    "parts": 24,
+    "atlas": 4096,
+    "blenderKB": 13068,
+    "webModelKB": 1096,
+    "webTextureKB": 632,
+    "stillKB": 76
+  },
+  "study-real": {
+    "triangles": 40898,
+    "parts": 3,
+    "atlas": 4096,
+    "blenderKB": 7697,
+    "webModelKB": 300,
+    "webTextureKB": 581,
+    "stillKB": 253
+  },
+  "relevia-real": {
+    "triangles": 389382,
+    "parts": 3,
+    "atlas": 4096,
+    "blenderKB": 49019,
+    "webModelKB": 3695,
+    "webTextureKB": 1931,
+    "stillKB": 247
+  },
+  "library-real": {
+    "triangles": 43640,
+    "parts": 6,
+    "atlas": 4096,
+    "blenderKB": 7164,
+    "webModelKB": 352,
+    "webTextureKB": 409,
+    "stillKB": 294
+  },
+  "letter-real": {
+    "triangles": 103718,
+    "parts": 11,
+    "atlas": 4096,
+    "blenderKB": 8731,
+    "webModelKB": 670,
+    "webTextureKB": 341,
+    "stillKB": 204
+  },
+  "wayletter-real": {
+    "triangles": 9558,
+    "parts": 6,
+    "atlas": 4096,
+    "blenderKB": 6688,
+    "webModelKB": 96,
+    "webTextureKB": 354,
+    "stillKB": 62
+  }
+}
