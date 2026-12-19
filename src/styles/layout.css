@@ -1,0 +1,95 @@
+/* Header, footer, backdrop, page transitions, section grid. */
+html { scroll-padding-top: calc(var(--header) + 4rem); }
+html.menu-open { overflow: hidden; }
+
+.site-header { position: sticky; top: 0; z-index: 40; height: var(--header); background: rgb(var(--canvas) / 0.82); backdrop-filter: blur(14px); view-transition-name: site-header; }
+.site-header__row { display: flex; height: 100%; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.site-header__name { font-family: var(--face); font-size: 1.2rem; letter-spacing: 0; color: rgb(var(--ink)); text-decoration: none; white-space: nowrap; line-height: 44px; }
+.site-header a:hover { color: var(--c-touch); }
+.mode-switch { display: inline-flex; min-height: 38px; align-items: center; padding-inline: 1.1rem; border-radius: 3px; border: 1px solid rgb(var(--ink) / 0.28); font-size: var(--small); font-weight: 500; color: rgb(var(--ink)); text-decoration: none; white-space: nowrap; transition: border-color var(--t-hover), background var(--t-hover); }
+.mode-switch:hover { border-color: rgb(var(--champagne)); background: rgb(var(--champagne) / 0.08); }
+.menu-button { min-height: 44px; min-width: 3.5rem; font-size: 0.95rem; font-weight: 500; }
+.site-nav ul { position: relative; display: flex; gap: clamp(1rem, 1.9vw, 1.9rem); }
+.site-nav a { display: block; font-size: 1rem; line-height: 44px; color: rgb(var(--muted)); text-decoration: none; }
+.site-nav a[aria-current] { color: rgb(var(--ink)); }
+.site-nav__mark { position: absolute; left: 0; bottom: 7px; width: 100px; height: 2px; background: var(--c-red); transform-origin: left; transition: transform 420ms var(--ease-out); }
+@media (min-width: 1024px) { .menu-button { display: none; } .site-nav { margin-left: auto; } }
+@media (max-width: 1023px) {
+  .site-nav { position: absolute; inset: 100% 0 auto; height: calc(100dvh - var(--header)); overflow-y: auto; background: rgb(var(--canvas)); visibility: hidden; opacity: 0; transition: opacity var(--t-hover), visibility 0s var(--t-hover); }
+  .site-nav[data-open="true"] { visibility: visible; opacity: 1; transition: opacity var(--t-hover); }
+  .site-nav ul { flex-direction: column; gap: 0; padding: 1.5rem max(1.25rem, env(safe-area-inset-left)) 3rem; }
+  .site-nav li { border-bottom: 1px solid rgb(var(--ink) / 0.1); opacity: 0; transform: translateY(14px); }
+  .site-nav[data-open="true"] li { opacity: 1; transform: none; transition: opacity 360ms, transform 480ms var(--ease-out); transition-delay: calc(40ms * var(--i, 0) + 60ms); }
+  .site-nav a { padding-block: 0.7rem; font-family: var(--face); font-size: clamp(1.7rem, 7.5vw, 2.4rem); line-height: 1.3; }
+  .site-nav a[aria-current] { color: var(--c-touch); }
+  .site-nav__mark { display: none; }
+}
+@media (max-width: 400px) { .site-header__name { font-size: 1.05rem; } .site-header__row { gap: 0.5rem; } .mode-switch { padding-inline: 0.75rem; } }
+
+/* The end of every page leads somewhere. */
+.further.wrap { margin-top: clamp(5rem, 11vw, 9rem); max-width: none; padding-inline: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgb(var(--ink) / 0.14); }
+.further a { display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; min-height: 15rem; padding: 2rem clamp(1.25rem, 5vw, 6.5rem); position: relative; overflow: hidden; color: rgb(var(--ink)); text-decoration: none; transition: background 0.4s; }
+.further a + a { text-align: right; align-items: flex-end; border-left: 1px solid rgb(var(--ink) / 0.14); } .further a:hover { background: rgb(var(--champagne) / 0.05); }
+.further :is(small, span) { color: rgb(var(--muted)); font-size: var(--small); } .further strong { font: 400 clamp(2rem, 3.6vw, 3.5rem)/1.05 var(--face); letter-spacing: 0; } .further + .site-footer { margin-top: 0; }
+@media (max-width: 760px) { .further.wrap { grid-template-columns: minmax(0, 1fr); } .further a { min-height: 10rem; } .further a + a { text-align: left; align-items: flex-start; border-left: 0; border-top: 1px solid rgb(var(--ink) / 0.14); } }
+
+.site-footer { margin-top: clamp(4rem, 9vw, 8rem); border-top: 1px solid rgb(var(--ink) / 0.1); background: rgb(var(--canvas) / 0.7); }
+
+/* Colour behind the page follows the section being read. */
+/* Held by the glow layer alone: on the root it would restyle the whole page each frame. */
+@property --ambient { syntax: "<color>"; inherits: false; initial-value: rgb(60 70 140); }
+@media (min-width: 768px) { .cosmos i { transition: --ambient 1400ms linear; } }
+.cosmos i { position: absolute; inset: 0; }
+
+/* ---- Sections: heading in a rail, content beside it ---- */
+main { counter-reset: part; }
+.section { counter-increment: part; padding-block: calc(var(--gap-part) * 0.8); }
+.section__head .eyebrow { margin-bottom: 0.6rem; }
+.section--rail > .section__head { margin-bottom: 2rem; }
+@media (min-width: 1024px) {
+  .section--rail { display: grid; grid-template-columns: minmax(13rem, 3.4fr) minmax(0, 8.6fr); gap: 0 clamp(2.5rem, 5vw, 6rem); align-items: start; }
+  .section--rail > .section__head { position: sticky; top: calc(var(--header) + 4.5rem); margin: 0; }
+}
+.section--stack > .section__head { max-width: 56rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.section + .section--rail { border-top: 1px solid rgb(var(--ink) / 0.08); }
+
+/* Headings rise out of a mask, word by word. Hidden only when scripts run. */
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.mask > span { display: inline-block; }
+.js .masked:not(.is-seen) .mask > span { transform: translateY(112%); }
+.js .masked.is-seen .mask > span { transition: transform 850ms var(--ease-out); transition-delay: calc(var(--w) * 55ms); }
+
+/* ---- On-this-page bar for long studies ---- */
+.page-index { position: sticky; top: var(--header); z-index: 20; background: rgb(var(--canvas) / 0.9); backdrop-filter: blur(12px); border-block: 1px solid rgb(var(--ink) / 0.09); }
+.page-index ul { display: flex; gap: clamp(1.1rem, 2.2vw, 2rem); overflow-x: auto; scrollbar-width: none; }
+.page-index a { display: block; white-space: nowrap; line-height: 48px; font-size: var(--small); color: rgb(var(--faint)); text-decoration: none; border-bottom: 2px solid transparent; transition: color var(--t-hover), border-color var(--t-hover); }
+.page-index a:hover { color: rgb(var(--ink)); }
+.page-index a[aria-current] { color: rgb(var(--ink)); border-color: rgb(var(--accent)); }
+
+/* ---- Page transitions ---- */
+@keyframes page-in { from { opacity: 0; } }
+.page-in { animation: page-in 320ms ease-out; }
+@supports (view-transition-name: none) { .page-in { animation: none; } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(26px); } }
+::view-transition-old(root) { animation: vt-out 220ms ease-in both; }
+::view-transition-new(root) { animation: vt-in var(--t-page) var(--ease-out) both 60ms; }
+::view-transition-group(site-header) { z-index: 10; }
+::view-transition-group(shared-media) { animation-duration: 760ms; animation-timing-function: var(--ease-both); z-index: 5; }
+::view-transition-old(shared-media), ::view-transition-new(shared-media) { height: 100%; width: 100%; object-fit: cover; animation-duration: 760ms; }
+/* What leaves fades early, so two versions of one object are never both half visible for long. */
+::view-transition-old(shared-media) { animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+.shared-media { view-transition-name: shared-media; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .js .masked:not(.is-seen) .mask > span { transform: none; }
+  :root { transition: none; }
+}
+@media print { .page-index, .mode-switch { display: none !important; } .js .mask > span { transform: none !important; } }
+
+.page-header__grid { padding-block: clamp(3rem, 8vh, 6rem) clamp(2.25rem, 5vh, 4rem); }
+@media (min-width: 1024px) { .page-header[data-visual="true"] .page-header__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; } }
+@media (max-width: 1023px) { .page-header[data-visual="true"] .page-header__grid > * + * { margin-top: 2.5rem; } }
+
+/* Wide tables and diagrams scroll inside their own column, never the page. */
+.section .grid > * { min-width: 0; }

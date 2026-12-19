@@ -1,0 +1,121 @@
+/* The opening screen. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header));
+  overflow: hidden;
+}
+.hero__poster, .hero__scene, .hero__scrim, .hero__labels { position: absolute; inset: 0; }
+.hero__poster { z-index: -20; }
+.hero__poster img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; }
+.hero__scene { z-index: -10; opacity: 0; transition: opacity 1100ms var(--ease-both); }
+.hero__scene[data-ready="true"] { opacity: 1; }
+.universe-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+/* Darkens only what is behind the text; the right side stays untouched. */
+.hero__scrim {
+  z-index: -5;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 66%, rgb(var(--canvas) / 0.86) 86%, rgb(var(--canvas)) 100%),
+    radial-gradient(ellipse 58% 80% at 12% 42%, rgb(var(--canvas) / 0.8), rgb(var(--canvas) / 0.42) 50%, transparent 80%);
+}
+.hero__content { position: relative; flex: 1; display: grid; align-items: center; pointer-events: none; transition: opacity 420ms var(--ease-both); }
+.hero__content :is(a, button) { pointer-events: auto; }
+.hero[data-diving] :is(.hero__content, .hero__foot, .hero__scrim) { opacity: 0; transition: opacity 420ms var(--ease-both); }
+
+.hero__content { grid-template-rows: 1fr auto; }
+.hero__text { padding-block: clamp(1.5rem, 4vh, 3rem) clamp(1.5rem, 3vh, 2.5rem); }
+.hero__text > * { max-width: min(38rem, 47vw); }
+.hero__who { display: flex; align-items: center; gap: clamp(1rem, 1.6vw, 1.75rem); max-width: none; }
+main .hero__name { font-size: clamp(2.75rem, min(4.5vw, 8.4vh), 5.25rem); line-height: 1; letter-spacing: 0; max-width: none; white-space: nowrap; }
+@media (min-aspect-ratio: 21/20) { .hero__role { max-width: 40vw; text-wrap: balance; } }
+.hero__role { margin-top: 0.7rem; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.45; color: rgb(var(--accent)); }
+.hero__line { margin-top: clamp(1.5rem, 4.6vh, 3rem); font-size: clamp(1.55rem, min(2.25vw, 4.2vh), 2.6rem); line-height: 1.22; font-weight: 400; letter-spacing: 0; color: rgb(var(--ink)); text-wrap: balance; }
+.hero__about { margin-top: clamp(0.8rem, 2vh, 1.25rem); font-size: clamp(1.0625rem, 1.25vw, 1.3rem); line-height: 1.6; color: rgb(var(--ink) / 0.84); text-wrap: pretty; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.7rem; margin-top: clamp(1.25rem, 3.4vh, 2.25rem); font-size: 1.0625rem; }
+.hero__actions .btn { padding-inline: 1.6rem; min-height: 48px; }
+.hero__actions a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; color: rgb(var(--ink) / 0.92); text-decoration-color: rgb(var(--ink) / 0.35); text-underline-offset: 6px; }
+.hero__actions a:not(.btn):hover { color: rgb(var(--ink)); text-decoration-color: currentColor; }
+
+/* Three sentences along the foot of the first screen: the questions a reader arrives with. */
+.hero__strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 3.5vw, 4rem); padding-bottom: clamp(1.25rem, 3.4vh, 2.25rem); }
+.hero__strip > div { border-top: 1px solid rgb(var(--ink) / 0.2); padding-top: 0.85rem; }
+.hero__strip dt { font-size: 1.0625rem; font-weight: 500; color: rgb(var(--ink)); }
+.hero__strip dd { margin-top: 0.2rem; font-size: 1rem; line-height: 1.5; color: rgb(var(--muted)); max-width: 26rem; text-wrap: pretty; }
+
+/* The portrait sits in a bubble of its own: the same light, rim and film as the scene. */
+.portrait-bubble { position: relative; flex: none; width: clamp(4.75rem, 7.2vw, 8rem); aspect-ratio: 1; border-radius: 50%; }
+.portrait-bubble img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.portrait-bubble::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, rgb(var(--sky) / 0.85), rgb(var(--lavender) / 0.5), rgb(var(--rose) / 0.9), rgb(var(--champagne) / 0.7), rgb(var(--teal) / 0.55), rgb(var(--sky) / 0.85));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+}
+.portrait-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 26% 14% at 30% 15%, rgb(255 255 255 / 0.75), transparent 100%), radial-gradient(circle at 50% 46%, transparent 58%, rgb(var(--sky) / 0.22) 70%, transparent 74%);
+  box-shadow: inset 0 0 22px rgb(var(--lavender) / 0.4), inset -8px -10px 26px rgb(var(--sky) / 0.22);
+}
+
+/* Names that travel with the labelled bubbles. Positions are written by the engine. */
+.hero__labels { z-index: -4; pointer-events: none; opacity: 0; transition: opacity 900ms 500ms; }
+.hero__labels[data-ready="true"] { opacity: 1; }
+.hero__labels span { position: absolute; left: 0; top: 0; display: grid; justify-items: center; white-space: nowrap; text-align: center; will-change: transform; }
+.hero__labels b { font-weight: 500; font-size: 1.0625rem; line-height: 1.35; color: rgb(var(--ink)); }
+.hero__labels i { font-style: normal; font-size: var(--small); line-height: 1.35; color: rgb(var(--ink) / 0.82); opacity: 0; transform: translateY(-4px); transition: opacity var(--t-hover), transform var(--t-hover) var(--ease-out); }
+.hero__labels :is(b, i) { text-shadow: 0 0 14px rgb(var(--canvas)), 0 0 5px rgb(var(--canvas) / 0.9); }
+.hero__labels [data-near="true"] i { opacity: 1; transform: none; }
+.hero__labels [data-id="research"] i { width: 17rem; white-space: normal; opacity: 0.9; transform: none; }
+@media (max-width: 1279px) { .hero__labels [data-id="research"]:not([data-near="true"]) i { display: none; } }
+.hero__labels [data-id="research"] i { width: 13rem; text-wrap: balance; }
+
+.hero__foot { position: absolute; inset: auto 0 9.6rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; pointer-events: none; transition: opacity 420ms; }
+.hero__foot :is(a, button) { pointer-events: auto; }
+.hero__index ul { display: flex; flex-wrap: wrap; gap: 0 1.15rem; }
+.hero__index a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: 0.95rem; color: rgb(var(--ink) / 0.85); text-decoration: none; }
+.hero__index a::before { content: ""; width: 0.45rem; aspect-ratio: 1; border-radius: 50%; background: var(--dot); }
+.hero__index a:is(:hover, :focus-visible) { color: rgb(var(--ink)); }
+/* The named bubbles are the way in. The same links appear here for the keyboard, and whenever the scene cannot run. */
+.hero:not([data-still]) .hero__index:not(:focus-within) { clip-path: inset(50%); height: 1px; overflow: hidden; }
+.hero__control { flex: none; min-height: 44px; padding-inline: 0.2rem; font-size: var(--small); color: rgb(var(--muted)); }
+.hero__control:hover { color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 5px; }
+
+@media (max-aspect-ratio: 21/20) {
+  /*
+   * Upright screens have their own composition. The first screen is sky, then the
+   * name; scrolling on goes deeper, past the rest of the bubbles. places.js hangs
+   * them in the two open zones, measured from these elements.
+   */
+  .hero { min-height: 0; }
+  .hero__content { align-items: end; min-height: calc(100svh - var(--header)); }
+  .hero__text { padding-block: clamp(13.5rem, 33svh, 30rem) 1.5rem; }
+  .hero__text > * { max-width: 40rem; }
+  main .hero__name { font-size: clamp(1.75rem, 7.9vw, 5rem); }
+  .hero__scrim { background: linear-gradient(to bottom, transparent 0, rgb(var(--canvas) / 0.5) 30%, rgb(var(--canvas) / 0.5) 58%, transparent 70%, transparent 90%, rgb(var(--canvas)) 100%); }
+  .hero__poster img { object-position: 50% 0; }
+  .hero__foot { position: relative; inset: auto; padding-bottom: 1rem; min-height: clamp(28rem, 120vw, 46rem); flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 0; }
+  .hero__labels b { font-size: var(--small); }
+  .hero__labels i { display: none; }
+}
+@media (max-width: 767px) {
+  .hero__who { gap: 0.9rem; }
+  .portrait-bubble { width: 4rem; }
+  .hero__role { margin-top: 0.35rem; font-size: 1rem; line-height: 1.35; }
+  .hero__strip { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding-top: 1.5rem; }
+  .hero__actions { gap: 0.2rem 0; justify-content: space-between; } .hero__actions .btn { flex: 1 0 100%; justify-content: center; }
+}
+@media (min-aspect-ratio: 21/20) and (max-height: 560px) {
+  .hero { min-height: 34rem; }
+}
+
+/* The narrowest wide screen: links closer together, the pause button clear of the line. */
+@media (min-width: 1000px) and (max-width: 1180px) { .hero__actions { gap: 0.4rem 1.1rem; } .hero__actions .btn { padding-inline: 1.2rem; } .hero__foot { bottom: 11.2rem; } }

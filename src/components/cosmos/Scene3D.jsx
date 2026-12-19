@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { m } from "framer-motion";
 
 const Gem = lazy(() => import("./Gem"));
@@ -41,7 +41,7 @@ function Slider({ id, control, index, onChange }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="font-label text-xs font-semibold uppercase tracking-label text-accent">
+        <label htmlFor={id} className="font-label text-xs font-semibold tracking-normal text-accent">
           {control.label}
         </label>
         <span className="num text-sm text-ink">{value}</span>
@@ -69,79 +69,105 @@ function Slider({ id, control, index, onChange }) {
  * is rendered without WebGL or when the visitor prefers reduced motion; the
  * piece is decorative, and the hint text is only shown when it is there.
  */
-export default function Scene3D({ shape, label, hint, className = "" }) {
+class SceneBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+export default function Scene3D({ shape, label, hint, className = "", poster, params: externalParams, onSelect }) {
   const box = useRef(null);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [info, setInfo] = useState("");
+  const [near, setNear] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [supported, setSupported] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const [optedIn, setOptedIn] = useState(false);
+  const [interacted, setInteracted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState(false);
   const controls = CONTROLS[shape] ?? [];
   const [steps, setSteps] = useState(() => Object.fromEntries(controls.map((c) => [c.key, c.initial])));
-  const params = Object.fromEntries(controls.map((c) => [c.key, c.values[steps[c.key]]]));
+  const params = { ...Object.fromEntries(controls.map((c) => [c.key, c.values[steps[c.key]]])), ...externalParams };
+  const allowed = !reduced || optedIn;
+  const running = visible && pageVisible && allowed && !paused;
 
   useEffect(() => {
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return undefined;
-    if (!("WebGLRenderingContext" in window)) return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let idle;
-    let near = false;
+    setSupported("WebGLRenderingContext" in window);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => { setReduced(preference.matches); setOptedIn(false); };
+    updatePreference();
+    preference.addEventListener("change", updatePreference);
+    const onVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
     const EVENTS = ["pointerdown", "touchstart", "scroll", "wheel", "keydown"];
     const phone = window.innerWidth < 768 || window.matchMedia?.("(pointer: coarse)").matches;
-    let interacted = !phone;
-    const go = () => {
-      setMounted(true);
-      // Give the canvas a moment to compile before fading it in.
-      window.setTimeout(() => setReady(true), 250);
-    };
-    const tryStart = () => {
-      if (!near || !interacted || idle !== undefined) return;
-      idle = "requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 1500 }) : window.setTimeout(go, 300);
-    };
+    setInteracted(!phone);
     const onInteract = () => {
-      interacted = true;
+      setInteracted(true);
       EVENTS.forEach((e) => window.removeEventListener(e, onInteract));
-      tryStart();
     };
     if (phone) EVENTS.forEach((e) => window.addEventListener(e, onInteract, { passive: true }));
     const io = new IntersectionObserver(
       ([e]) => {
-        setVisible(e.isIntersecting && !document.hidden);
-        if (e.isIntersecting) {
-          near = true;
-          tryStart();
-        }
+        if (e.isIntersecting) setNear(true);
       },
       { rootMargin: "150px" },
     );
     io.observe(el);
+    const visibleObserver = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    visibleObserver.observe(el);
     return () => {
       io.disconnect();
+      visibleObserver.disconnect();
+      preference.removeEventListener("change", updatePreference);
+      document.removeEventListener("visibilitychange", onVisibility);
       EVENTS.forEach((e) => window.removeEventListener(e, onInteract));
-      if (idle !== undefined) ("cancelIdleCallback" in window ? window.cancelIdleCallback : window.clearTimeout)(idle);
     };
   }, []);
+
+  useEffect(() => {
+    if (!near || !interacted || !allowed || !supported || mounted) return undefined;
+    const start = () => setMounted(true);
+    const idle = "requestIdleCallback" in window ? window.requestIdleCallback(start, { timeout: 1000 }) : window.setTimeout(start, 100);
+    return () => ("cancelIdleCallback" in window ? window.cancelIdleCallback : window.clearTimeout)(idle);
+  }, [near, interacted, allowed, supported, mounted]);
 
   return (
     <figure ref={box} className="relative" data-scene={shape}>
       {/* Edges fade into the page, so the piece sits in the sky rather than in a frame. */}
-      <div className={`relative ${className}`}>
+      <div className={`scene-stage relative ${className}`}>
+        {(!ready || failed) && <div className="scene-poster" aria-hidden="true">
+          {poster ? <img src={poster} alt="" /> : <svg viewBox="0 0 500 340" fill="none"><path d="m110 170 90-100 90 100-90 100Z M200 70v200M110 170h180m30-80 90 50-30 110-100-30Z" stroke="currentColor" strokeWidth="1.2" /><circle cx="330" cy="170" r="100" stroke="currentColor" opacity=".2" /></svg>}
+        </div>}
         <m.div
           className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_80%)]"
           role="img"
           aria-label={label}
           initial={{ opacity: 0 }}
-          animate={{ opacity: ready ? 1 : 0 }}
+          animate={{ opacity: ready && !failed ? 1 : 0 }}
           transition={{ duration: 1.1 }}
         >
-          {mounted && (
-            <Suspense fallback={null}>
-              <Gem shape={shape} running={visible} onInfo={setInfo} params={params} />
-            </Suspense>
+          {mounted && !failed && (
+            <SceneBoundary onError={() => setFailed(true)}><Suspense fallback={null}>
+              <Gem shape={shape} running={running} onInfo={setInfo} params={params} onSelect={onSelect} onReady={() => setReady(true)} />
+            </Suspense></SceneBoundary>
           )}
         </m.div>
       </div>
-      {mounted && (hint || info || controls.length > 0) && (
+      {supported && !failed && <div className="flex justify-center">
+        <button type="button" className="scene-toggle" onClick={() => {
+          if (mounted && running) setPaused(true);
+          else { setOptedIn(true); setInteracted(true); setPaused(false); }
+        }}>{mounted && running ? "Pause 3D animation" : "Play 3D animation"}</button>
+      </div>}
+      {(hint || info || controls.length > 0) && (
         <figcaption className="mx-auto mt-2 max-w-xl px-1">
           {info && (
             <p className="text-center text-sm text-ink/90" aria-live="polite">

@@ -26,23 +26,25 @@ export default {
         accent: token("accent"),
         "accent-2": token("accent-2"),
       },
+      // Nothing is set smaller than 15px.
+      fontSize: { xs: ["0.9375rem", "1.5"], sm: ["1rem", "1.6"], base: ["1.0625rem", "1.65"], lg: ["1.1875rem", "1.6"], xl: ["1.3125rem", "1.5"] },
       fontFamily: {
         // Each web font is followed by a metric-matched local fallback (see
         // src/styles/index.css) so the swap does not shift the layout.
-        serif: ['"Playfair Display Variable"', '"Playfair Fallback"', "Georgia", "serif"],
-        sub: ['"Cormorant Garamond"', "Georgia", "serif"],
-        sans: ['"IBM Plex Sans"', '"Plex Sans Fallback"', "system-ui", "sans-serif"],
-        label: ["Jura", '"Plex Sans Fallback"', "system-ui", "sans-serif"],
-        mono: ["Jura", "ui-monospace", "monospace"],
-        // Real code excerpts need true fixed-width glyphs; these ship with the OS.
-        code: ["ui-monospace", '"Cascadia Code"', "Consolas", "Menlo", '"Liberation Mono"', "monospace"],
+        serif: ['"Bellefair"', '"Bellefair Fallback"', "Georgia", "serif"],
+        sub: ['"Bellefair"', "Georgia", "serif"],
+        sans: ['"Manrope Variable"', '"Manrope Fallback"', "system-ui", "sans-serif"],
+        label: ['"Manrope Variable"', '"Manrope Fallback"', "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+        // Code excerpts use the same mono face as command lines.
+        code: ['"IBM Plex Mono"', "ui-monospace", '"Cascadia Code"', "Consolas", "Menlo", '"Liberation Mono"', "monospace"],
       },
       maxWidth: {
         prose: "68ch",
         page: "104rem",
       },
       letterSpacing: {
-        label: "0.14em",
+        label: "0.08em",
       },
     },
   },

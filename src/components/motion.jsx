@@ -1,6 +1,5 @@
+import { useReveal } from "./useReveal";
 import { LazyMotion, MotionConfig, domAnimation, m, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1];
 
 /**
  * framer-motion with the lightweight feature bundle. reducedMotion="user"
@@ -14,59 +13,17 @@ export function MotionProvider({ children }) {
   );
 }
 
-/**
- * Fades and lifts its content into view once, when scrolled to.
- * Static HTML renders it hidden; index.html has a <noscript> rule that shows
- * [data-reveal] content when JavaScript is off. Never wrap a page's h1/lede
- * in Reveal (it would delay the largest paint).
- */
-export function Reveal({ as = "div", delay = 0, y = 28, className, children, ...rest }) {
-  const Tag = m[as];
-  return (
-    <Tag
-      data-reveal=""
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.75, delay, ease: EASE }}
-      {...rest}
-    >
-      {children}
-    </Tag>
-  );
+/** Children rise into view as they are reached; see useReveal. */
+export function Reveal({ as: Tag = "div", className = "", children, ...rest }) {
+  const ref = useReveal();
+  return <Tag ref={ref} data-reveal="" className={className} {...rest}>{children}</Tag>;
 }
 
 /** Staggered children: wrap items in <RevealItem>. */
-export function RevealGroup({ as = "div", className, children, stagger = 0.08 }) {
-  const Tag = m[as];
-  return (
-    <Tag
-      data-reveal=""
-      className={className}
-      initial="hidden"
-      whileInView="shown"
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      variants={{ hidden: {}, shown: { transition: { staggerChildren: stagger } } }}
-    >
-      {children}
-    </Tag>
-  );
+export function RevealGroup({ as: Tag = "div", className = "", children }) {
+  return <Tag className={className}>{children}</Tag>;
 }
-
-export function RevealItem({ as = "div", className, children, ...rest }) {
-  const Tag = m[as];
-  return (
-    <Tag
-      data-reveal=""
-      className={className}
-      variants={{ hidden: { opacity: 0, y: 26 }, shown: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } } }}
-      {...rest}
-    >
-      {children}
-    </Tag>
-  );
-}
+export const RevealItem = Reveal;
 
 /**
  * Card that tilts in 3D towards the mouse, with a soft highlight following the

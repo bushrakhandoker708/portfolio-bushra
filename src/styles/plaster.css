@@ -1,0 +1,45 @@
+/*
+ * ---- The material of the site ----
+ * Olive-charcoal plaster, champagne lettering cut like an inscription, burgundy, and thin
+ * lines of gold light. Every page takes its wall, its type and its colours from here.
+ */
+@font-face { font-family: "Bellefair"; font-style: normal; font-weight: 200 800; font-display: optional; src: url("../../node_modules/@fontsource/bellefair/files/bellefair-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bellefair Fallback"; src: local("Georgia"), local("Times New Roman"); size-adjust: 92%; ascent-override: 100%; descent-override: 33%; line-gap-override: 0%; }
+:root {
+  --c-night: #12120e; --c-deep: #0b0b08; --c-panel: #1d1d17; --c-ink: #eadfcb; --c-soft: #cfc4b0; --c-faint: #ada18d; --c-gold: #dfc096; --c-burgundy: #6a2a2c;
+  --c-olive: #292c23; --c-olive-lit: #48483b; --c-bronze: #a89a7e; --c-paper: #dcd3bf; --c-rosewood: #bd7165; /* the lighter rooms: smoked olive, bronze, archive paper */
+  --streak: linear-gradient(90deg, transparent, rgb(223 192 150 / 0.22) 12%, #f6dfb6 46%, rgb(223 192 150 / 0.3) 70%, transparent);
+}
+body { font-synthesis: none; }
+h1, h2 { text-transform: uppercase; }
+/* A question or a whole sentence is read, not looked at: it keeps its small letters. */
+:is(h1, h2)[id^="study-"], :is(h1, h2)[id$="-q"], #question h2, .opening h1 { text-transform: none; }
+/* The wall belongs to the page: it moves with the words, and repeats downwards without a seam. */
+body { position: relative; }
+.wall, body:not(:has(.wall, .sky))::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: url("../assets/plaster/grain.webp") 0 0 / 256px, var(--c-night) url("../assets/plaster/wall.webp") 100% 0 / max(100%, 1100px) auto repeat-y; }
+/*
+ * ---- Where to look ----
+ * 1. Wine red, rarely: the surname on the homepage, one chosen word in a title, the number a
+ *    study arrives at, and whatever the pointer or the reader is on now.
+ * 2. Gold light: the finding in words, the main button, the way onwards.
+ * 3. Ivory: every heading.   4. Soft: what explains.   5. Faint: notes and dates.
+ */
+:root { --c-red: #bf4a42; --c-touch: #d9786c; --satin: linear-gradient(100deg, #b2433c 0%, #cb5b50 24%, #ab3e38 48%, #c25147 72%, #a93d37 100%); --lit: #f3dcb4; }
+.red { color: var(--c-red); font-style: normal; }
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  @media screen and (forced-colors: none) { .red { background: var(--satin); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+}
+/* A line of light with a glint in it, as from a door left open. */
+.streak, .page-header, .finding { position: relative; }
+.streak::before, .page-header::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: -11px; height: 22px; pointer-events: none; background: radial-gradient(ellipse 7rem 1.5px at 34% 50%, #fff3d8, transparent), radial-gradient(ellipse 15rem 8px at 34% 50%, rgb(240 188 112 / 0.5), transparent), var(--streak) 0 50% / 100% 1px no-repeat; }
+[data-page="/projects"] .page-header::after { display: none; }
+.page-header::after { top: auto; bottom: 0; width: min(64rem, 78vw); }
+/* The sentence a visitor should leave with. */
+:is(.verdict, .says, .finding__text, .key-line) { color: var(--lit); text-shadow: 0 0 34px rgb(240 180 100 / 0.34); }
+:is(.main, .btn-primary) { box-shadow: 0 0 0 1px rgb(255 236 200 / 0.35) inset, 0 0 34px -4px rgb(240 184 106 / 0.5); background-image: linear-gradient(100deg, #cfa671, #f0d5aa 42%, #d9b480 78%) !important; }
+:is(.main, .btn-primary):hover { box-shadow: 0 0 0 1px rgb(255 236 200 / 0.6) inset, 0 0 46px 0 rgb(240 184 106 / 0.65); }
+/* The portrait: cut out, leaning on a pale wall, taller than the burgundy one behind. */
+.me { position: relative; margin: 0; padding-right: 13%; } .me::before, .me::after { content: ""; position: absolute; z-index: 0; inset: 15% 13% 0 5.75%; background: url("../assets/plaster/grain.webp") 0 0 / 256px, radial-gradient(ellipse 80% 70% at 40% 24%, #8a3b3b, #5f2427 62%, #431a1c); box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.8); }
+.me::after { inset: 0 0 0 auto; width: 14.6%; background: url("../assets/plaster/grain.webp") 0 0 / 256px, linear-gradient(90deg, #7d6a4e, #c8ad82 9%, #b0946a 48%, #8a7350); }
+.me img { position: relative; z-index: 2; display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.35)); }
+@media print { .wall, body::before { display: none !important; } h1, h2 { text-transform: none; } .red { color: #000; background: none; -webkit-text-fill-color: currentColor; } .streak::before, .page-header::after { display: none; } }

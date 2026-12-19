@@ -1,5 +1,5 @@
-import { Suspense } from "react";
-import { Link } from "react-router-dom";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
+import { Link } from "../transition";
 import { Reveal } from "../motion";
 
 /** External link that always opens safely and announces that it leaves the site. */
@@ -7,7 +7,6 @@ export function ExternalLink({ href, children, className = "" }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
-      <span aria-hidden="true"> ↗</span>
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
@@ -61,7 +60,7 @@ const STATUS_LABELS = {
 export function StatusBadge({ state, children }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-label text-[0.72rem] font-semibold uppercase tracking-label ${STATUS_STYLES[state] ?? STATUS_STYLES.planned}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-label text-xs font-semibold tracking-normal ${STATUS_STYLES[state] ?? STATUS_STYLES.planned}`}
     >
       {children ?? STATUS_LABELS[state] ?? state}
     </span>
@@ -70,7 +69,7 @@ export function StatusBadge({ state, children }) {
 
 export function Tag({ children }) {
   return (
-    <li className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-label text-xs font-semibold text-muted">{children}</li>
+    <li className="rounded-full border border-ink/10 bg-ink/5 px-2.5 py-0.5 font-label text-xs font-semibold text-muted">{children}</li>
   );
 }
 
@@ -84,45 +83,98 @@ export function TagList({ items, label }) {
   );
 }
 
+/** A heading whose words rise out of a mask the first time they are seen. The text itself is ordinary text. */
+export function Masked({ as: Tag = "h2", children, ...rest }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      el.classList.add("is-seen");
+      io.disconnect();
+    }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref} {...rest} className={`masked ${rest.className ?? ""}`}>
+      {String(children).split(" ").map((word, i, all) => (
+        <Fragment key={i}>
+          <span className="mask"><span style={{ "--w": i }}>{word}</span></span>
+          {i < all.length - 1 ? " " : ""}
+        </Fragment>
+      ))}
+    </Tag>
+  );
+}
+
 /**
- * Page heading block used at the top of every page. `visual` (usually a
- * Scene3D) sits beside the heading on wide screens and below it on phones.
+ * Page heading block. `visual` sits beside the heading on wide screens and
+ * below it on phones.
  */
 export function PageHeader({ eyebrow, title, children, visual, accent }) {
   return (
-    <header className="relative overflow-hidden" data-accent={accent}>
-      <div className={`wrap relative pb-10 pt-14 sm:pb-14 sm:pt-20 ${visual ? "grid items-center gap-6 lg:grid-cols-[1.25fr_1fr]" : ""}`}>
-        <div>
+    <header className="page-header" data-accent={accent} data-visual={Boolean(visual)}>
+      <div className="wrap page-header__grid">
+        <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-          <h1 className="text-cosmic max-w-4xl pb-1 text-4xl font-semibold sm:text-6xl 2xl:text-7xl">{title}</h1>
-          {children && <div className="mt-6">{children}</div>}
+          <h1 className="page-header__title">{title}</h1>
+          {children && <div className="mt-7">{children}</div>}
         </div>
-        {visual}
+        {visual && <div className="min-w-0">{visual}</div>}
       </div>
     </header>
   );
 }
 
-/** Section with an id so it can be linked to, and a visible heading. */
-export function Section({ id, eyebrow, title, children, accent, className = "" }) {
+/**
+ * A linkable section. By default the heading stays in a rail while the content
+ * scrolls beside it; `stack` puts the heading above full-width content.
+ */
+export function Section({ id, eyebrow, title, children, accent, stack = false, className = "" }) {
   const headingId = id ? `${id}-heading` : undefined;
   return (
-    <section id={id} aria-labelledby={headingId} data-accent={accent} className={`wrap scroll-mt-24 py-10 sm:py-16 ${className}`}>
+    <section id={id} aria-labelledby={headingId} data-accent={accent} className={`wrap section ${stack ? "section--stack" : "section--rail"} ${className}`}>
+      <div className="section__head">
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <Masked id={headingId}>{title}</Masked>
+      </div>
       {/* Each section is its own hydration unit, so React can yield between
           sections instead of hydrating the whole page in one long task. */}
       <Suspense fallback={null}>
-        <Reveal>
-          <div className="mb-8">
-            {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-            <h2 id={headingId} className="text-3xl font-semibold sm:text-4xl">
-              {title}
-            </h2>
-            <div aria-hidden="true" className="mt-4 h-px w-24 bg-gradient-to-r from-accent via-accent/50 to-transparent" />
-          </div>
-          {children}
-        </Reveal>
+        <Reveal className="min-w-0">{children}</Reveal>
       </Suspense>
     </section>
+  );
+}
+
+/** Links to the sections of a long page; marks the one being read. */
+export function PageIndex({ items, accent }) {
+  const [here, setHere] = useState(null);
+  const list = useRef(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) setHere(e.target.id);
+        // Scrolled back above the first section: nothing is current.
+        else if (e.target.id === items[0][0] && e.boundingClientRect.top > 0) setHere(null);
+      }),
+      { rootMargin: "-25% 0px -65% 0px" },
+    );
+    items.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [items]);
+  useEffect(() => {
+    const el = list.current?.querySelector("[aria-current]");
+    // Scroll the bar, never the page.
+    if (el) list.current.scrollTo?.({ left: el.offsetLeft - 60, behavior: "smooth" });
+  }, [here]);
+  return (
+    <nav aria-label="On this page" className="page-index" data-accent={accent}>
+      <ul ref={list} className="wrap">
+        {items.map(([id, label]) => <li key={id}><a href={`#${id}`} aria-current={here === id ? "location" : undefined}>{label}</a></li>)}
+      </ul>
+    </nav>
   );
 }
 
@@ -137,7 +189,7 @@ export function Figure({ src, alt, caption, width, height, eager = false, classN
         height={height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className="w-full rounded-xl border border-white/10 bg-raised"
+        className="w-full rounded-xl border border-ink/10 bg-raised"
       />
       {caption && <figcaption className="mt-2 text-sm text-faint">{caption}</figcaption>}
     </figure>

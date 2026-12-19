@@ -1,0 +1,57 @@
+/*
+ * ---- One identity ----
+ * Every page shares the same night, ink, typefaces, measures and controls. What
+ * changes from page to page is light: the colour of the glow behind the opening
+ * and the accent used for marks and small signs. A project may bring its own
+ * picture; it never brings its own page design.
+ */
+:root {
+  --bad: 224 122 108; --good: 117 228 204; --warn: 240 168 96;
+  --face: "Bellefair", "Bellefair Fallback", Georgia, serif;
+  --plain: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
+  --glow: 150 118 74;
+
+  /* The type scale. Nothing on the site is set smaller than --small. */
+  --display: clamp(2.5rem, 5vw, 5.25rem);
+  --title: clamp(1.75rem, 2.9vw, 3rem);
+  --heading: clamp(1.5rem, 1.9vw, 1.875rem);
+  --lead: clamp(1.2rem, 1.5vw, 1.45rem);
+  --body: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  --small: 0.9375rem;
+
+  /* The three distances between parts of a page. */
+  --gap-part: clamp(4rem, 7.5vw, 7.5rem);
+  --gap-block: clamp(2rem, 3.6vw, 3.5rem);
+  --gap-line: clamp(1rem, 1.5vw, 1.5rem);
+}
+:is(html, section, article)[data-world="night"] { --glow: 150 118 74; --accent: 223 192 150; }
+:is(html, section, article)[data-world="indigo"] { --glow: 170 120 62; --accent: 232 192 136; }
+:is(html, section, article)[data-world="graphite"] { --glow: 112 124 128; --accent: 196 206 208; }
+:is(html, section, article)[data-world="ivory"] { --glow: 128 130 78; --accent: 214 204 152; }
+:is(html, section, article)[data-world="steel"] { --glow: 66 122 116; --accent: 156 204 194; }
+:is(html, section, article)[data-world="forest"] { --glow: 170 92 54; --accent: 234 180 140; }
+:is(html, section, article)[data-world="gallery"] { --glow: 168 112 74; --accent: 232 194 162; }
+:is(html, section, article)[data-world="library"] { --glow: 170 112 62; --accent: 232 192 136; }
+:is(html, section, article)[data-world="parchment"] { --glow: 142 44 48; --accent: 236 188 164; }
+
+/* The light of a page, high on the right, where its picture stands. */
+html .cosmos i { background: radial-gradient(ellipse 62vw 46vw at 84% 4%, rgb(var(--glow) / 0.2), transparent 68%), radial-gradient(ellipse 50vw 40vw at 0% 100%, rgb(var(--glow) / 0.07), transparent 70%); }
+
+/* The header lies over the opening picture on the homepage and turns solid once the page moves. */
+html:not([data-scrolled]):has([data-hero]) .site-header { background: linear-gradient(rgb(var(--canvas) / 0.7), transparent); backdrop-filter: none; border-color: transparent; }
+:root:has([data-hero]) [data-hero] { margin-top: calc(-1 * var(--header)); padding-top: var(--header); min-height: 100svh; }
+
+/*
+ * ---- Two voices ----
+ * Bellefair for the name and every heading; Manrope for everything that
+ * explains and for measured values, with figures of equal width.
+ */
+body { font-size: var(--body); line-height: 1.65; }
+main :is(h1, h2) { font-family: var(--face); font-weight: 400; letter-spacing: 0; line-height: 1.06; }
+main h3 { font-family: var(--face); font-weight: 500; letter-spacing: 0; line-height: 1.18; }
+main h4 { font-family: var(--plain); font-weight: 600; line-height: 1.35; }
+main h1, main .page-header__title { font-weight: 300; }
+main h1, main .page-header__title { font-size: var(--display); max-width: 19ch; }
+main h2, main .display { font-size: var(--title); max-width: 24ch; }
+main h3 { font-size: var(--heading); }
+.lede { font-size: var(--lead) !important; line-height: 1.55 !important; max-width: 40rem; color: rgb(var(--ink) / 0.86); }

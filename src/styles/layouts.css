@@ -1,0 +1,113 @@
+/*
+ * ---------- How each project page is composed ----------
+ * Everyone gets the plain one-column order on small screens. From 1000px up the
+ * four projects are laid out differently, by data-project on the article.
+ */
+.case { overflow-x: clip; }
+.case .stage { --accent: var(--ink); }
+.case .stage::before { display: none; }
+/* Out of the column and across the whole window. */
+.bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+
+@media (max-width: 999px) {
+  .case .stage { width: 100vw; margin-inline: calc(50% - 50vw); }
+  .case__top { gap: 2rem; }
+}
+
+/* StudyBuddy: a sunlit desk across the page, with the name written above it */
+.desk { position: relative; overflow: hidden; }
+.desk .stage { aspect-ratio: auto; height: clamp(17rem, 56vw, 54rem); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 80%, transparent); }
+[data-project="studybuddy"] .case__head { position: relative; z-index: 1; }
+@media (min-width: 1000px) {
+  [data-project="studybuddy"] .case__intro { padding-top: clamp(2.5rem, 5vw, 5rem); display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 4vw; align-items: end; }
+  [data-project="studybuddy"] .desk { margin-top: -7vw; margin-bottom: -2vw; }
+  [data-project="studybuddy"] .case__top { grid-template-rows: auto; padding-top: 0; }
+  [data-project="studybuddy"] .try > :first-child { grid-column: 1; grid-row: 1; } [data-project="studybuddy"] .try__panel { grid-column: 2; grid-row: 1; }
+  [data-project="studybuddy"] .case__top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+
+/* HEXALOCK: the machine stands at the left edge, the instructions beside it, the plate across the top */
+@media (min-width: 1000px) {
+  [data-project="hexalock"] .case__top { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; row-gap: 0; }
+  [data-project="hexalock"] .case__head { display: contents; }
+  [data-project="hexalock"] .eyebrow { grid-column: 1 / -1; }
+  [data-project="hexalock"] .page-header__title { grid-column: 1 / -1; max-width: none; margin-bottom: 2.5rem; }
+  [data-project="hexalock"] .lede { grid-column: 2; grid-row: 3; margin: 0 0 2rem; }
+  [data-project="hexalock"] .try > :first-child { grid-column: 1; grid-row: 3 / span 3; width: calc(100% + max(4rem, (100vw - 1400px) / 2)); margin-left: calc(-1 * max(4rem, (100vw - 1400px) / 2)); aspect-ratio: 5 / 4; }
+  [data-project="hexalock"] .try__panel { grid-column: 2; grid-row: 4; }
+  [data-project="hexalock"] .case__facts { grid-column: 2; grid-row: 5; align-self: end; margin-top: 2.5rem; }
+}
+[data-project="hexalock"] .try__panel { padding-top: 1.5rem; border-top: 3px solid rgb(var(--teal)); }
+
+/* Bushal: a street at dusk across the whole page, the name on the wall over the shop */
+@media (min-width: 1000px) {
+  [data-project="bushal"] .case__top { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto auto auto 1fr; padding-top: clamp(1.75rem, 3vw, 3rem); }
+  [data-project="bushal"] .case__head { display: contents; }
+  [data-project="bushal"] .eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  [data-project="bushal"] .page-header__title { grid-column: 1 / -1; grid-row: 2; max-width: none; margin: 0.4rem 0 0; }
+  [data-project="bushal"] .try > :first-child { grid-column: 1 / -1; grid-row: 3; position: relative; top: 0; width: 100vw; margin: -4vw calc(50% - 50vw) 0; aspect-ratio: auto; height: clamp(34rem, 54vw, 60rem);
+    -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 82%, transparent); }
+  [data-project="bushal"] .lede { grid-column: 1 / 6; grid-row: 4; margin: 0; }
+  [data-project="bushal"] .case__facts { grid-column: 1 / 6; grid-row: 5; margin: 0; align-self: start; }
+  [data-project="bushal"] .try__panel { grid-column: 7 / -1; grid-row: 4 / span 2; }
+}
+
+/* The Relevia app: centred, quiet, the runtime under the words and the two policies below it */
+@media (min-width: 1000px) {
+  [data-project="relevia-app"] .case__top { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 0; }
+  [data-project="relevia-app"] .case__head { text-align: center; }
+  [data-project="relevia-app"] :is(.page-header__title, .lede) { margin-inline: auto; }
+  [data-project="relevia-app"] .try > :first-child { grid-column: 1; grid-row: 2; position: relative; top: 0; width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: auto; height: clamp(20rem, 34vw, 36rem); }
+  [data-project="relevia-app"] .try__panel { grid-column: 1; grid-row: 3; grid-template-columns: 1fr 1.25fr; column-gap: 5vw; width: 100%; max-width: 76rem; margin-inline: auto; }
+  [data-project="relevia-app"] .try__panel .gate { grid-column: 2; grid-row: 1 / span 5; }
+}
+[data-project="relevia-app"] .case__facts { text-align: left; }
+[data-project="relevia-app"] .stage { -webkit-mask-image: none; mask-image: none; }
+[data-project="studybuddy"] .case__intro { padding-top: 2.25rem; }
+@media (min-width: 1000px) {
+  :is([data-project="relevia-app"], [data-project="hexalock"], [data-project="studybuddy"]) .case__facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2rem; }
+  :is([data-project="relevia-app"], [data-project="hexalock"], [data-project="studybuddy"]) .case__facts > div { display: block; border-top: 1px solid rgb(var(--ink) / 0.25); }
+  [data-project="hexalock"] .case__facts { grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
+  [data-project="studybuddy"] .case__facts { grid-column: 1 / -1; margin-bottom: 3rem; }
+}
+
+/* ---------- The two coursework apps: each a room across the page ---------- */
+.worlds { display: block; }
+.world[data-world] { position: relative; border-radius: 0; padding: 0; overflow: hidden; }
+.world__inner { display: grid; gap: 1.5rem; padding-block: 2.5rem; }
+.world .stage { aspect-ratio: 16 / 11; -webkit-mask-image: none; mask-image: none; } .world .stage::before { display: none; }
+@media (min-width: 900px) {
+  .world[data-world], .world[data-world]:nth-child(even) { display: block; }
+  .world .stage { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .world[data-world="parchment"] .stage { left: 30%; width: 74%; } .world[data-world="library"] .stage { left: -6%; width: 78%; }
+  .world__inner { position: relative; min-height: clamp(40rem, 52vw, 56rem); align-content: center; pointer-events: none; }
+  .world__words { max-width: 25rem; pointer-events: auto; } .world[data-world="library"] .world__words { justify-self: end; }
+}
+
+/* ---------- The gallery: one lit work, then the rest hung at different heights ---------- */
+.lead-work { display: grid; gap: 2.5rem clamp(2rem, 6vw, 7rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem); }
+.hung { display: block; position: relative; text-align: left; }
+.hung img { display: block; width: 100%; height: auto; }
+.hung__frame { display: block; outline: 1px solid rgb(var(--ink) / 0.16); outline-offset: -1px;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 90px -30px rgb(var(--glow) / 0.5); transition: transform 600ms var(--ease-out), box-shadow 600ms; }
+.hung:hover .hung__frame { transform: translateY(-5px); }
+.plaque { display: block; margin-top: 1.9rem; font-size: 0.95rem; color: rgb(var(--muted)); } .plaque b { display: block; font: 500 1.15rem var(--plain); color: rgb(var(--ink)); }
+@media (min-width: 1000px) { .lead-work { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); } }
+.hang { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 7vw, 7rem) clamp(1.5rem, 5vw, 5.5rem); align-items: center; }
+@media (min-width: 640px) and (max-width: 999px) { .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .hang { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .hang > li { grid-column: span 4; }
+  .hang > li:nth-child(8n + 1) { grid-column: 1 / span 5; } .hang > li:nth-child(8n + 2) { grid-column: 7 / span 6; }
+  .hang > li:nth-child(8n + 6) { grid-column: 2 / span 5; } .hang > li:nth-child(8n + 7) { grid-column: 8 / span 4; } .hang > li:nth-child(8n + 8) { grid-column: 4 / span 6; }
+}
+@media (prefers-reduced-motion: reduce) { .hung__frame { transition: none; } }
+
+/* Scenes that stop inside the page thin out on that side too. */
+@media (min-width: 1000px) { [data-project="hexalock"] .stage { -webkit-mask-image: linear-gradient(270deg, transparent, #000 16%); mask-image: linear-gradient(270deg, transparent, #000 16%); } }
+@media (min-width: 900px) {
+  .world[data-world="parchment"] .stage { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 14%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .world[data-world="library"] .stage { -webkit-mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 14%); mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 14%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+}
+/* On the projects page a scene from another world is seen through a soft round opening. */
+.project-studio .stage { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }

@@ -1,0 +1,49 @@
+/*
+ * ---- The bubble that joins the pages ----
+ * Each world of the homepage comes along to the page it leads to: on the Projects page,
+ * at the head of a project and at every crossing from one page to the next.
+ */
+.glass { display: block; aspect-ratio: 1; height: auto; border-radius: 50%; mask-image: radial-gradient(circle closest-side, #000 88.6%, transparent 90.4%); -webkit-mask-image: radial-gradient(circle closest-side, #000 88.6%, transparent 90.4%); }
+
+.drift { position: relative; padding-bottom: 2rem; }
+.drift li { position: relative; }
+.drift a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0 clamp(1rem, 4vw, 4rem); color: rgb(var(--ink)); text-decoration: none; }
+.drift__world { position: relative; }
+.drift__world::before { content: ""; position: absolute; z-index: -1; inset: -12% -4vw; background: radial-gradient(ellipse 42% 50% at 74% 50%, rgb(var(--glow) / 0.2), transparent 72%); }
+.drift li:nth-child(even) .drift__world::before { background: radial-gradient(ellipse 42% 50% at 26% 50%, rgb(var(--glow) / 0.2), transparent 72%); }
+.drift .glass { grid-area: 1 / 2; width: min(100%, 42rem); justify-self: end; transition: scale 1.1s var(--ease-out); }
+.drift__words { grid-area: 1 / 1; max-width: 33rem; }
+.drift li:nth-child(even) a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.drift li:nth-child(even) .glass { grid-area: 1 / 1; justify-self: start; }
+.drift li:nth-child(even) .drift__words { grid-area: 1 / 2; }
+.drift li + li { margin-top: clamp(-5rem, -3vw, 0rem); }
+.drift h2 { font-size: clamp(2.6rem, 5.2vw, 5.5rem); font-weight: 300; line-height: 0.92; letter-spacing: 0; max-width: none; }
+.drift__kind { margin-bottom: 1rem; color: rgb(var(--accent)); font-size: var(--small); }
+.drift__line { margin-top: 1.2rem; font: 400 clamp(1.375rem, 2vw, 1.875rem)/1.25 var(--face); }
+.drift__more { margin-top: 1rem; max-width: 30rem; color: rgb(var(--muted)); font-size: 1rem; }
+.drift__go { display: inline-block; margin-top: 1.4rem; padding-bottom: 0.2rem; background: linear-gradient(rgb(var(--ink) / 0.35), rgb(var(--ink) / 0.35)) 0 100% / 100% 1px no-repeat; }
+.drift__go::after { content: " →"; }
+.drift a:is(:hover, :focus-visible) .glass { scale: 1.025; }
+.drift a:is(:hover, :focus-visible) .drift__go { color: var(--c-touch); background-image: linear-gradient(currentColor, currentColor); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift .glass { animation: glass-drift linear both; animation-timeline: view(); }
+    @keyframes glass-drift { from { translate: 0 2.6rem; } to { translate: 0 -2.6rem; } }
+  }
+}
+@media (max-width: 760px) {
+  .drift a, .drift li:nth-child(even) a { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .drift .glass, .drift li:nth-child(even) .glass { width: 100%; margin: 0 auto; }
+  .drift li:nth-child(odd) .glass { translate: 6vw 0; } .drift li:nth-child(even) .glass { translate: -6vw 0; }
+  .drift li + li { margin-top: 3.5rem; } .drift li::before, .drift li:nth-child(even) .drift__world::before { background: radial-gradient(ellipse 80% 40% at 50% 26%, rgb(var(--glow) / 0.2), transparent 72%); }
+}
+/* The header of the Projects page shares its first screen with the first world. */
+@media (min-width: 761px) { [data-page="/projects"] .page-header { padding-bottom: 0; } .drift li:first-child { margin-top: clamp(-9rem, -8vw, -2rem); } }
+
+/* At a crossing the next world waits at the far side of the words. */
+.further .glass { position: absolute; top: 50%; width: clamp(11rem, 21vw, 21rem); max-width: none; translate: 0 -50%; transition: scale 0.9s var(--ease-out); }
+.further a .glass { right: -2.5rem; } .further a + a .glass { right: auto; left: -2.5rem; }
+.further a:hover .glass { scale: 1.04; }
+.further a > :not(.glass) { position: relative; max-width: 62%; }
+@media (max-width: 760px) { .further a + a .glass { left: auto; right: -2.5rem; } .further .glass { width: 10rem; } }
+.next-up .glass { width: min(100%, 26rem); justify-self: end; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
