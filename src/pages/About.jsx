@@ -4,8 +4,8 @@ import { interests, profile } from "../data/profile";
 import { education } from "../data/education";
 import { achievements, additionalAchievements, experience } from "../data/achievements";
 import { moments } from "../data/moments";
-import portrait from "../assets/img/portrait-cut.webp";
-import portraitSm from "../assets/img/portrait-cut-sm.webp";
+import bridge from "../assets/img/bridge.webp";
+import bridgeSm from "../assets/img/bridge-sm.webp";
 
 const [olympiad, scienceFair, stage] = moments;
 const [degree, ...earlier] = education;
@@ -45,10 +45,15 @@ const Years = ({ items }) => (
 export default function About() {
   return (
     <div className="about">
-      <header className="band band--olive hello">
+      <header className="band band--night hello">
         <div className="wrap hello__grid">
           <h1 className="hello__name">Hello, I’m <span className="red">Bushra</span></h1>
-          <figure className="hello__me"><img src={portrait} srcSet={`${portraitSm} 462w, ${portrait} 925w`} sizes="(max-width: 900px) 80vw, 32rem" alt="Bushra Khandoker, smiling, in a white headscarf and round glasses, with a hand on one hip and their elbow out" width="925" height="1496" fetchPriority="high" /></figure>
+          <figure className="hello__me">
+            <picture>
+              <source media="(max-width: 600px)" srcSet={bridgeSm} width="780" height="900" />
+              <img src={bridge} alt="Bushra Khandoker taking a selfie by the Thames at night, in a black headscarf, round glasses and a long green coat. Tower Bridge is lit up behind." width="1600" height="900" fetchPriority="high" />
+            </picture>
+          </figure>
           <div className="hello__words">
             <p>
               I’m a final-year Computer Science student at {profile.affiliation}. I enjoy working through a problem in mathematics,

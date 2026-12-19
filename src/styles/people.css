@@ -15,15 +15,12 @@
 main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__title { font-size: clamp(2.2rem, 6.9vw, 7.25rem); }
 
 .hello { margin-top: calc(-1 * var(--header)); padding-top: var(--header); overflow: clip; }
-.hello__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) min(34rem, 60svh); grid-template-rows: auto 1fr; gap: clamp(1.4rem, 3.5svh, 2.6rem) clamp(1.5rem, 4vw, 4.5rem); }
-.hello__name { grid-area: 1 / 1 / 2 / 3; align-self: end; padding-top: clamp(1.6rem, 6svh, 4.5rem); font-size: clamp(3.6rem, min(13.6vw, 24svh), 15rem) !important; line-height: 0.86 !important; letter-spacing: -0.015em; max-width: none !important; white-space: nowrap; margin-left: -0.075em; color: rgb(var(--ink)); } .hello__name span { display: block; width: max-content; padding-right: 0.06em; }
-.hello__words { grid-area: 2 / 1; max-width: 36rem; padding-bottom: clamp(2.5rem, 7svh, 5rem); } .hello__words p { font-size: 1.125rem; line-height: 1.62; } .hello__words p + p { margin-top: 1.1rem; }
+.hello__grid { display: grid; grid-template-rows: auto 1fr; gap: clamp(1.4rem, 3.5svh, 2.6rem); }
+.hello__name { position: relative; z-index: 1; padding-top: clamp(1.6rem, 6svh, 4.5rem); font-size: clamp(3.6rem, min(11.4vw, 21svh), 12.4rem) !important; line-height: 0.86 !important; letter-spacing: -0.015em; max-width: none !important; white-space: nowrap; margin-left: -0.075em; color: rgb(var(--ink)); } .hello__name span { display: block; width: max-content; padding-right: 0.06em; }
+.hello__words { position: relative; z-index: 1; width: min(36rem, 42vw); padding-bottom: clamp(2.5rem, 7svh, 5rem); } .hello__words p { font-size: 1.125rem; line-height: 1.62; } .hello__words p + p { margin-top: 1.1rem; }
 .hello nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.2rem; } .hello nav a { line-height: 44px; }
-/* The join is the photo’s own: she leans on the side of a pillar, whose front edge and shadow line are real pixels, only recoloured.
-   The page carries that pillar on. Its narrow side is the darker strip. The portrait leans on a column without an end: it comes from above the page, reaches its edge and runs down into the paper. */
-.hello__me { container-type: inline-size; grid-area: 1 / 2 / 3; align-self: end; position: relative; margin: clamp(1rem, 3svh, 2rem) 0 0; } .hello__me img { position: relative; z-index: 2; display: block; width: 90.6%; margin-left: 3%; height: auto; }
-.hello__me::before { content: ""; position: absolute; inset: 13% 10.5% 0 6.5%; border-radius: 50vw 50vw 0 0; background: url("../assets/plaster/grain.webp") 0 0 / 256px, radial-gradient(ellipse 90% 60% at 42% 22%, var(--c-bronze), #7d7058 58%, #564e3e); }
-.hello__me::after { content: ""; position: absolute; z-index: 1; inset: -100vh -50vw 0 87.3%; background: linear-gradient(90deg, rgb(52 43 30 / 0.5), rgb(74 62 42 / 0.4) 1.7cqw, rgb(74 62 42 / 0.08) 1.85cqw, transparent 3.4cqw), var(--c-paper); }
+/* The photo is the room: its night sky runs into the dark wall, so it has no edge on the side of the words. */
+.hello__me { position: absolute; inset: 0 0 0 22%; margin: 0; } .hello__me img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 12% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.2) 27%, #000 47%); mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.2) 27%, #000 47%); }
 
 .degree { grid-column: 1 / 9; } .degree__when, .lead__when { font-size: 1.125rem; color: var(--mark) !important; } .band .degree h3 { margin-top: 0.4rem; font-size: clamp(2.3rem, 5vw, 5rem); line-height: 1; } .degree__award { margin-top: 1rem; max-width: 34rem; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.4; }
 .degree__note { margin-top: 2.2rem; } .degree ul { margin-top: 0.8rem; columns: 2; column-gap: 2rem; border-top: 1px solid var(--line); padding-top: 0.6rem; } .degree li { padding-block: 0.35rem; break-inside: avoid; }
@@ -48,12 +45,17 @@ main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__ti
   .aside { padding: 1.6rem 0 0; border-left: 0; border-top: 1px solid var(--line); } .achievements__photo { margin: 0; order: 1; } .achievements__maths { order: 2; } .achievements__school { order: 3; } .experience__stage { margin-right: 0; }
   .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .hang li:nth-child(n) { grid-column: auto; } .hang li:is(:nth-child(1), :nth-child(4), :nth-child(5)) { grid-column: 1 / -1; } .hang li:nth-child(4) { width: 72%; margin-left: auto; }
 }
-/* Tablets keep the desktop picture, only narrower. */
-@media (min-width: 601px) and (max-width: 900px) { .hello__grid { grid-template-columns: minmax(0, 1fr) 47%; gap: 1.6rem 1.8rem; } .hello__words p { font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; } .hello__words { padding-bottom: 2.6rem; } }
-/* Phones: the greeting on two lines, the portrait as wide as the page, then the words. */
+@media (min-width: 901px) and (max-width: 1150px) { .hello__me img { object-position: 28% 50%; } }
+/* Below a desktop: the greeting, then the photo from edge to edge with its sky rising into the wall, then the words. */
+@media (max-width: 900px) {
+  .hello__grid { display: flex; flex-direction: column; gap: 0; } .hello__name { font-size: 13.6vw !important; }
+  .hello__me { position: relative; inset: auto; width: 100vw; margin-inline: calc(50% - 50vw); margin-top: -4vw; aspect-ratio: 4 / 3; } .hello__me img { object-position: 62% 50%; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+  .hello__words { width: auto; max-width: 40rem; padding-block: 1.8rem 2.4rem; }
+}
 @media (max-width: 600px) {
-  .hello__grid { display: flex; flex-direction: column; gap: 0; } .hello__name { align-self: flex-start; padding-top: 1.3rem; font-size: min(14.6vw, 7rem) !important; line-height: 0.9 !important; } .hello__me { align-self: center; width: min(100%, 24rem); margin: 1rem 0 0; }
-  .hello__words { position: relative; max-width: none; padding-block: 1.8rem 2.2rem; } .hello__words::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; translate: -50%; border-top: 1px solid var(--mark); } .hello__words p { font-size: clamp(1.0625rem, 4.5vw, 1.1875rem); line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
+  .hello__name { align-self: flex-start; padding-top: 1.3rem; font-size: min(14.6vw, 7rem) !important; line-height: 0.9 !important; }
+  .hello__me { aspect-ratio: 780 / 900; } .hello__me img { object-position: 50% 50%; }
+  .hello__words p { font-size: clamp(1.0625rem, 4.5vw, 1.1875rem); line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
 }
 @media (max-width: 480px) { .degree ul { columns: 1; } .years li { gap: 0.6rem; } }
 
