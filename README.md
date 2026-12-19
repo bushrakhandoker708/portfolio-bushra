@@ -1,84 +1,53 @@
 # Bushra Khandoker: portfolio
 
-Source for my academic and research portfolio. I am a Computer Science undergraduate at Swansea University working on AI/ML engineering and independent research into reliable, resource-efficient language models.
+Personal and academic portfolio for a Computer Science undergraduate at Swansea University. It presents software projects, an ongoing independent study with small language models, education, achievements, experience and artwork.
 
-The site is built for readers assessing research potential, so every result links to the file it comes from, uncertainty is shown, and unfinished work is labelled as unfinished.
-
-## Stack
-
-- React 18, React Router 7, Vite 6, Tailwind CSS 3 (with CSS-variable design tokens)
-- Static prerendering: every route is rendered to HTML at build time (`scripts/prerender.mjs`) and hydrated in the browser
-- framer-motion (`LazyMotion`) for reveals and page transitions
-- three.js / react-three-fiber / cannon for the interactive bubble universe on the home page (still poster first, live scene when idle on desktop or at the first touch on phones), and small interactive 3D pieces on other pages (`src/components/cosmos/Gem.jsx`)
-- Vitest + Testing Library (unit), Playwright + axe-core (end-to-end and accessibility)
-
-## Getting started
+## Development
 
 Requires Node.js 20 or newer.
 
 ```bash
 npm ci
-npm run dev          # development server at http://localhost:5173
+npm run dev
+npm run build
+npm run preview
 ```
 
-| Script | Purpose |
-|---|---|
-| `npm run build` | Client build, SSR build, then prerender all routes, 404, redirects, sitemap and robots into `dist/` |
-| `npm run preview` | Serve `dist/` the way Vercel does (clean URLs, redirects, 404 status, compression) on port 4173 |
-| `npm run lint` | ESLint |
-| `npm test` | Unit tests |
-| `npm run test:e2e` | Playwright tests against the built site (run `npm run build` first) |
-| `npm run images` | Re-encode source images from `legacy-assets/` to WebP (Python + Pillow) |
-| `node scripts/screenshots.mjs` | Regenerate screenshots into the local, untracked `docs/screenshots/after/` (needs `npm run preview` running) |
+The site uses React, React Router and Vite. The build prerenders each public route with its own metadata and generates redirects, a sitemap and a 404 page. Vercel serves `dist/` using `vercel.json`.
 
-## Structure
+## Content
 
+- `src/data/`: project descriptions, research results, profile, education and achievements.
+- `src/universe/`: the homepage, a page of its own. Its 3D models come from `blender/`.
+- `src/relevia/`: the Relevia case study at `/research/relevia`, a page of its own. Its figures come from `src/data/relevia/manifest.json`, which `scripts/relevia-evidence.mjs` makes from the two repositories.
+- `src/diffusion/`: the diffusion study at `/research/diffusion`. `scripts/diffusion-evidence.mjs` collects its measurements.
+- `src/wayletter/`: the WayLetter project page at `/projects/wayletter`, with recordings made on Android emulators using local test data.
+- `src/pages/`: the other public pages, including the wine-classification project at `/projects/wine-quality`.
+- `src/assets/img/`: optimised screenshots and artwork.
+- `src/tests/` and `e2e/`: data consistency, route, accessibility and navigation checks.
+
+Personal study notes are not part of the public site. The former ML Lab URLs redirect to Projects. Original assets, the old CV and working documents stay local and are excluded from publication.
+
+Keep descriptions grounded in the linked source code. State the author's contribution and distinguish implemented functionality, measured results and planned work. Keep personal working documents out of public links. Research figures should include the evaluation conditions and limitations.
+
+## Verification
+
+```bash
+npm test
+npm run test:e2e  # after npm run build
+node scripts/check-universe.mjs  # homepage, with node scripts/serve.mjs running
+node scripts/check-relevia.mjs
+node scripts/check-studies.mjs  # diffusion and wayletter
 ```
-src/
-  data/          all site content: profile, education, research, projects, mlLab, achievements, archive (art), moments, pages (route metadata)
-  pages/         one component per route
-  components/    layout, UI primitives, motion, research charts, cosmos (3D bubble universe)
-  styles/        tokens, fonts, base styles
-  tests/         unit tests
-  entry-client.jsx / entry-server.jsx
-e2e/             Playwright tests
-scripts/         prerender, local server, screenshots, image optimisation
-```
 
-Content is separate from layout. To change what the site says, edit `src/data/`. Research figures are pinned by tests, so update the data and the test together when new results arrive.
-
-## Documentation
-
-Working documents (audit, content verification list, design system, test report, release checklist) are kept locally in `docs/`, which is listed in `.gitignore` and not published with the repository.
-
-## Deployment
-
-Deployed on Vercel from `main`. `vercel.json` defines the build, clean URLs, redirects from the previous site's routes, and caching. See the release checklist for preview, production and rollback steps.
+The browser tests cover desktop and mobile layouts, direct route loading, metadata, accessibility, redirects and navigation.
 
 ## Contact
 
-[bushrakhandoker2@gmail.com](mailto:bushrakhandoker2@gmail.com) · [github.com/bushrakhandoker708](https://github.com/bushrakhandoker708)
+[bushrakhandoker2@gmail.com](mailto:bushrakhandoker2@gmail.com) · [GitHub](https://github.com/bushrakhandoker708)
 
-## Adding an ML Lab experiment
+## Master's application edition · 18 December 2026
 
-Each experiment is one file in `src/data/lab/experiments/`, collected by `src/data/lab/index.js` (`import.meta.glob`). Adding a file is enough: the ML Lab index, the `/ml-lab/<slug>` route, page metadata, prerendered HTML, sitemap, the home-page "latest experiment" teaser and the foundations map all pick it up.
+Serve the built site over HTTP at the domain root; opening index.html from disk will not resolve asset URLs. The contact form requires the server function and mail settings described in .env.example. Keep secrets outside source control. Static hosting supports the email link.
 
-1. Copy `wine-quality.js` to `<slug>.js` and replace every field. Give it the next `number` and today's `date` (newest first).
-2. Copy numbers from executed notebook outputs only, as fractions (`0.7746`, not `"77.46%"`). Retell reasons the notebook gives; leave out what it does not say.
-3. `topics` must use names from `src/data/mlLab.js`; `src/tests/lab-data.test.js` checks this.
-4. Add the repository to `REPOS` in `scripts/github-sync.mjs` so its commit activity shows.
-5. If the work began as coursework, say so in `context` and link to it rather than copying it.
-6. Add `/ml-lab/<slug>` to `ROUTES` in `e2e/site.spec.js`, then run `npm test` and `npm run test:e2e`.
-
-The tag filter on the index appears once there are three experiments.
-
-## GitHub activity sync
-
-`npm run build` starts with `scripts/github-sync.mjs` (also `npm run sync:github`). It fetches the last commit date and commit count for an explicit list of public repositories and writes them to `src/data/github.json`, which is committed. The site shows them as "95 commits · last commit 4 June 2026", with an "Active" marker when the last commit is within 30 days of the sync.
-
-- Only dates and counts are synced. The project stories, research numbers and all other text stay hand-written and verified.
-- Only the repositories listed in the script are fetched; a repository that is private is skipped.
-- If GitHub is unreachable or rate-limited, the last saved file is used and the build carries on.
-- Public repositories need no token. Set `GITHUB_TOKEN` in the build environment only if the 60-requests-per-hour anonymous limit is reached.
-- The numbers refresh whenever the site is rebuilt. To keep them current without pushing, add a Vercel Deploy Hook and call it on a schedule (for example a weekly GitHub Actions workflow).
-
+Edit academic-cv.html after installing the fonts via npm ci. Print it to A4 without browser headers or footers and replace public/cv/Bushra-Khandoker-CV.pdf. Rebuild the site. Check the degree wording, dates, marks and current modules against university records before submitting. Confirm your personal HEXALOCK work and permissions for coursework screenshots. Only use public summaries of assessed work until release is permitted. The BRFSS material is a proposed comparison. No results are claimed.
