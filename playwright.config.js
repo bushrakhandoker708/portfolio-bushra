@@ -5,6 +5,7 @@ const PORT = 4174;
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  workers: 3, // Several pages draw live 3D scenes; more at once starve each other and time out.
   retries: 0,
   reporter: [["list"]],
   use: { baseURL: `http://localhost:${PORT}`, channel: "chrome" },

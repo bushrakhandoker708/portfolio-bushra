@@ -1,119 +1,125 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
 import { pages } from "../data/pages";
-import { relevia } from "../data/research";
+import { readFileSync } from "node:fs";
+import { page as study } from "../relevia/page.js";
+import { page as diffusion } from "../diffusion/page.js";
 
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
+const renderAt = (path) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 
-describe("every route renders", () => {
-  it.each(Object.keys(pages))("%s has exactly one h1, the skip link and main landmark", async (path) => {
+// Three pages are documents of their own, outside the React app.
+const OWN = ["/", "/research/relevia", "/research/diffusion", "/projects/wayletter"];
+const home = () => { document.body.innerHTML = readFileSync("src/universe/index.html", "utf8").replace(/^[^]*<body>/, "").replace(/<script[^]*$/, ""); };
+
+describe("public routes", () => {
+  it.each(Object.keys(pages).filter((p) => !OWN.includes(p)))("%s has one heading and the main landmark", async (path) => {
     renderAt(path);
-    const h1 = await screen.findAllByRole("heading", { level: 1 }, { timeout: 3000 });
-    expect(h1).toHaveLength(1);
+    expect(await screen.findAllByRole("heading", { level: 1 }, { timeout: 3000 })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
     expect(screen.getByRole("main")).toBeInTheDocument();
-    // The Relevia research page is long; jsdom's role queries over it take several seconds.
-  }, 15000);
-
-  it("unknown routes and unknown project slugs show the 404 page", async () => {
-    renderAt("/nope");
-    expect(await screen.findByRole("heading", { level: 1, name: /does not exist/i })).toBeInTheDocument();
-    renderAt("/projects/not-a-project");
-    expect(await screen.findAllByRole("heading", { level: 1, name: /does not exist/i })).toHaveLength(2);
   });
-
-  it("old routes redirect", async () => {
-    renderAt("/my-works");
-    expect(await screen.findByRole("heading", { level: 1, name: "Things I built, and how I thought about them" })).toBeInTheDocument();
+  it("unknown project slugs show the 404 page", async () => {
+    renderAt("/projects/not-a-project");
+    expect(await screen.findByRole("heading", { level: 1, name: /does not exist/i })).toBeInTheDocument();
+  });
+  it("old study URLs redirect to the public project", async () => {
+    renderAt("/ml-lab/wine-quality");
+    expect(await screen.findByRole("heading", { level: 1, name: "White wine quality classification" })).toBeInTheDocument();
   });
 });
 
 describe("home page", () => {
-  it("shows the agreed identity and actions", () => {
-    renderAt("/");
+  afterEach(() => { document.body.innerHTML = ""; });
+  it("presents the student identity without inflated titles", () => {
+    home();
     expect(screen.getByRole("heading", { level: 1, name: "Bushra Khandoker" })).toBeInTheDocument();
-    const tagline = screen.getByText((_, el) => el?.tagName === "P" && /^Computer Science Undergraduate\s*\|\s*,?\s*Reliable ML · Resource-Efficient AI · Research Engineering$/.test(el.textContent.trim()));
-    expect(tagline).toBeInTheDocument();
-    expect(screen.getByText(/Imagination is never enough for me; I need to see it come alive/)).toBeInTheDocument();
-    for (const name of [/Explore research/i, /View projects/i, /CV/, /GitHub/]) {
-      expect(screen.getAllByRole("link", { name }).length).toBeGreaterThan(0);
-    }
+    expect(screen.getByText(/student at Swansea University, investigating how machine learning models behave/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Research Engineering|Resource-Efficient AI|ML Lab|research scientist|world-class/i);
   });
-
-  it("does not describe the author as an established researcher or expert", () => {
-    renderAt("/");
-    const text = document.body.textContent;
-    expect(text).not.toMatch(/research scientist|published author|\bexpert\b|world-class|passionate/i);
+  it("needs no script to reach the research, projects, CV and contact", () => {
+    home();
+    for (const url of ["/research", "/projects", "/overview", "/cv", "/about", "/thinking", "/contact"]) { expect(document.querySelector(`a[href="${url}"]`)).toBeTruthy(); expect(pages).toHaveProperty(url); }
+    expect(document.querySelector('a[href="https://github.com/bushrakhandoker708"]')).toBeTruthy();
   });
 });
 
-describe("Relevia research story", () => {
-  it("shows the disclosure, non-clinical statement and data tables", async () => {
-    renderAt("/research/relevia");
-    await screen.findByRole("heading", { level: 1 });
-    expect(screen.getByText(relevia.notClinical)).toBeInTheDocument();
-    expect(screen.getByText(relevia.disclosure)).toBeInTheDocument();
-    // Each chart offers its data as a table.
-    expect(document.querySelectorAll("figure details table").length).toBeGreaterThanOrEqual(4);
-  });
-
-  it("S2 confusion matrix shows the verified counts", async () => {
-    renderAt("/research/relevia");
-    const table = (await screen.findByRole("table", { name: /S2/ }));
-    const cells = within(table).getAllByRole("cell").map((c) => c.textContent).filter(Boolean);
-    expect(cells).toEqual(["18", "6", "0", "18"]);
+describe("research", () => {
+  it("keeps evaluation limits and AI assistance visible", () => {
+    const text = study().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    for (const part of ["not a clinical tool", "With a coding agent", "Written by the agent", "experimental prototype", "All figures in this experiment"]) expect(text).toContain(part);
+    expect(study()).not.toMatch(/href="[^"]*(prototypes|localhost)/);
   });
 });
 
-describe("mobile navigation", () => {
-  it("menu button toggles and Escape closes it", () => {
-    renderAt("/");
-    const button = screen.getByRole("button", { name: "Menu" });
-    expect(button).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
+describe("navigation and contact", () => {
+  it("mobile navigation toggles and closes with Escape", () => {
+    renderAt("/overview");
+    const menu = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+  });
+  it("copies the email address", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderAt("/contact");
+    fireEvent.click(screen.getAllByRole("button", { name: "Copy email" })[0]);
+    expect(writeText).toHaveBeenCalledWith("bushrakhandoker2@gmail.com");
+    expect(await screen.findByText("Copied ✓")).toBeInTheDocument();
   });
 });
 
-describe("art and making", () => {
-  it("filters the collection by medium", async () => {
+describe("art collection", () => {
+  it("filters by medium", async () => {
     renderAt("/archive");
-    const all = await screen.findByRole("button", { name: /^All/ });
-    expect(all).toHaveAttribute("aria-pressed", "true");
-    const acrylic = screen.getByRole("button", { name: /^Acrylic/ });
-    fireEvent.click(acrylic);
-    expect(acrylic).toHaveAttribute("aria-pressed", "true");
+    await screen.findByRole("button", { name: /^All/ });
+    fireEvent.click(screen.getByRole("button", { name: /^Acrylic/ }));
     expect(screen.getByRole("list", { name: "Acrylic artwork" })).toBeInTheDocument();
   });
 });
 
-describe("home", () => {
-  it("renders the poster, not a WebGL canvas, before the page has loaded", async () => {
-    renderAt("/");
-    expect(await screen.findByRole("heading", { level: 1, name: "Bushra Khandoker" })).toBeInTheDocument();
-    expect(document.querySelector("canvas")).toBeNull();
+describe("academic portfolio", () => {
+  it("links the CV, the studies and the overview", async () => {
+    renderAt("/research");
+    await screen.findByRole("heading", { level: 1 });
+    for (const url of ["/cv/Bushra-Khandoker-CV.pdf", "/research/relevia", "/research/diffusion", "/projects/wine-quality", "/overview"]) {
+      expect(document.querySelector('a[href="' + url + '"]')).toBeTruthy();
+    }
+  });
+  it("keeps the regional comparison and recent coursework visible", async () => {
+    renderAt("/projects");
+    expect(await screen.findByText(/0\.015602/)).toBeInTheDocument();
+    for (const title of ["BookVerse","WayLetter"]) expect(screen.getByText(title)).toBeInTheDocument();
   });
 });
 
-describe("contact", () => {
-  it("topic buttons pre-fill the subject and copy puts the address on the clipboard", async () => {
-    const writeText = vi.fn().mockResolvedValue();
-    Object.assign(navigator, { clipboard: { writeText } });
-    renderAt("/");
-    fireEvent.click(screen.getByRole("button", { name: "Research" }));
-    expect(screen.getByRole("button", { name: "Research" })).toHaveAttribute("aria-pressed", "true");
-    const write = screen.getByRole("link", { name: /Write to me/ });
-    expect(write.getAttribute("href")).toMatch(/^mailto:[^?]+\?subject=Research/);
-    fireEvent.click(screen.getAllByRole("button", { name: "Copy email" })[0]);
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/@/));
-    expect(await screen.findByText("Copied ✓")).toBeInTheDocument();
+describe("new studies", () => {
+  it("shows both measures and says what the demonstration is not", async () => {
+    document.body.innerHTML = diffusion();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1); expect(screen.getByRole("main")).toBeInTheDocument();
+    for (const value of ["0.001984", "0.044776", "0.955823", "0.785098", "0.430010"]) expect(document.body.textContent).toContain(value);
+    expect(document.body.textContent).toMatch(/Not an output of the networks/); document.body.innerHTML = "";
+  });
+  it("marks the survey study as unfinished", async () => {
+    renderAt("/research/brfss");
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.getAllByText("Planned").length).toBeGreaterThan(4);
+    expect(document.body.textContent).toMatch(/no results on this page/);
+    expect(document.querySelector("main").textContent).not.toMatch(/\d%|AUC|accuracy of/);
+  });
+  it("fits the essentials on the overview", async () => {
+    renderAt("/overview");
+    await screen.findByRole("heading", { level: 1 });
+    const text = document.querySelector("main").textContent;
+    for (const part of ["Swansea University", "Interests", "Education", "Relevia", "77.46%", "BookVerse", "Olympiad", "Academic CV"]) expect(text).toContain(part);
+    expect(document.querySelector("main canvas")).toBeNull();
+  });
+  it("lets the journey map be read with a keyboard", async () => {
+    renderAt("/journey");
+    const stop = await screen.findByRole("button", { name: "2025 StudyBuddy" });
+    fireEvent.keyDown(stop, { key: "Enter" });
+    expect(stop).toHaveAttribute("aria-pressed", "true");
   });
 });

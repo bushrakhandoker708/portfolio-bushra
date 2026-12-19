@@ -1,5 +1,5 @@
 // Guards against re-introducing content that was deliberately removed in
-// Portfolio V2: the BUET claim, EmpowerEd, Medium articles, personal phone and
+// Portfolio V2: the BUET claim, Medium articles, personal phone and
 // messaging contacts, the old GitHub Pages account and private documents.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -9,7 +9,6 @@ const SELF = resolve(__filename);
 
 const FORBIDDEN = [
   [/\bBUET\b|Bangladesh University of Engineering/i, "BUET reference"],
-  [/EmpowerEd/i, "EmpowerEd"],
   [/medium\.com/i, "Medium link"],
   [/wa\.me|whatsapp/i, "WhatsApp contact"],
   [/(\+?880|\b01)[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{3,4}\b/, "Bangladeshi phone number"],
@@ -41,8 +40,8 @@ describe("removed content stays removed", () => {
     expect(hits).toEqual([]);
   });
 
-  it("does not ship PDFs or private documents", () => {
+  it("ships only the approved academic CV document", () => {
     const shipped = [...walk(join(root, "public"), [".pdf", ".docx"]), ...walk(join(root, "dist"), [".pdf", ".docx"])];
-    expect(shipped).toEqual([]);
+    expect(shipped.filter(p => !["public","dist"].some(folder => p === join(root,folder,"cv","Bushra-Khandoker-CV.pdf")))).toEqual([]);
   });
 });

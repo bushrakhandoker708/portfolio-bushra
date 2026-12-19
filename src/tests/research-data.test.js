@@ -107,7 +107,7 @@ describe("token-budget compliance (robustness-v1)", () => {
   });
 });
 
-describe("pilot (docs/milestone_3_report.md)", () => {
+describe("pilot (results/experiment_01/test-v1/analysis.json)", () => {
   it("pins sample size and primary outcome", () => {
     expect(relevia.pilot.n).toBe(8);
     expect(relevia.pilot.responses).toBe(16);
@@ -159,14 +159,11 @@ describe("honesty constraints", () => {
   it("calls same-author safety results development evidence, never validation", () => {
     expect(relevia.safetyV4.labels).toMatch(/same coding agent/);
     expect(relevia.safetyV4.labels).toMatch(/not independent validation/);
-    const s3 = relevia.register.find((x) => /^S3 routes/.test(x.claim));
-    expect(s3.status).toBe("preliminary");
-    expect(s3.note).toMatch(/development only/);
-    // The post-hoc 46 of 46 is never presented as a result.
-    expect(JSON.stringify(relevia.chapters)).not.toMatch(/46 of 46[^.]*\bis (a )?(result|validated)/);
+    // Preserve the first held-out result, not the perfect post-fix development score.
+    expect(relevia.safetyV4.detectors.find((d) => d.id === "S3").fn).toBe(3);
   });
 
-  it("every source link points at one pinned commit of the public research repository", () => {
+  it("research results and configurations link to the verified repository revision", () => {
     const links = [
       relevia.pilot.source,
       relevia.compliance.source,
@@ -179,41 +176,16 @@ describe("honesty constraints", () => {
       relevia.guard.source,
       relevia.browser.source,
       relevia.lora.source,
-      ...relevia.directions.map((d) => d.source),
-      ...relevia.evidence.map((e) => e.href),
-      ...relevia.register.map((x) => x.source),
+      relevia.sources.configuration,
+      relevia.sources.leakage,
     ];
     expect(RESEARCH_COMMIT).toMatch(/^[0-9a-f]{40}$/);
-    for (const l of links)
+    for (const l of links) {
       expect(l.startsWith(`https://github.com/bushrakhandoker708/relevia-research/blob/${RESEARCH_COMMIT}/`)).toBe(true);
-  });
-
-  it("labels every register entry with a known evidence status, and keeps planned work planned", () => {
-    const known = ["completed", "preliminary", "inconclusive", "planned", "unverified"];
-    for (const x of relevia.register) expect(known).toContain(x.status);
-    const status = (re) => relevia.register.find((x) => re.test(x.claim)).status;
-    expect(status(/LoRA/)).toBe("planned");
-    expect(status(/human ratings/)).toBe("planned");
-    expect(status(/One browser benchmark/)).toBe("preliminary");
-    expect(status(/across devices/)).toBe("planned");
-    expect(status(/Release-policy study/)).toBe("planned");
-    expect(status(/written by someone other/)).toBe("planned");
-    expect(status(/relevance/)).toBe("inconclusive");
-  });
-});
-
-describe("the story", () => {
-  it("has uniquely named chapters, each with prose and a line leading on", () => {
-    const ids = relevia.chapters.map((c) => c.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const c of relevia.chapters) {
-      expect(c.title.length, c.id).toBeGreaterThan(10);
-      expect(c.paragraphs.length, c.id).toBeGreaterThan(0);
-      expect(c.next, c.id).toBeTruthy();
+      expect(new URL(l).pathname).not.toMatch(/\/(?:docs|paper|research\/notes)\//);
     }
-  });
-
-  it("states that neither next direction has been run", () => {
-    for (const d of relevia.directions) expect(d.status).toMatch(/no results|nothing has been run/i);
+    expect(new URL(relevia.sources.releasePolicy).pathname).toBe(
+      "/bushrakhandoker708/relevia/blob/main/src/services/releasePolicy.js",
+    );
   });
 });

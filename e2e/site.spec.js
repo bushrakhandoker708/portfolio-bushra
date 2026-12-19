@@ -5,9 +5,15 @@ const ROUTES = [
   "/",
   "/research",
   "/research/relevia",
-  "/ml-lab",
-  "/ml-lab/wine-quality",
+  "/research/diffusion",
+  "/research/brfss",
+  "/overview",
+  "/thinking",
+  "/journey",
+  "/contact",
+  "/projects/wine-quality",
   "/projects",
+  "/projects/wayletter",
   "/projects/studybuddy",
   "/projects/hexalock",
   "/projects/bushal",
@@ -73,6 +79,8 @@ test("old routes redirect permanently", async ({ request }) => {
   for (const [from, to] of [
     ["/my-works", "/projects"],
     ["/my-story", "/about"],
+    ["/ml-lab", "/projects"],
+    ["/ml-lab/wine-quality", "/projects/wine-quality"],
   ]) {
     const res = await request.get(from, { maxRedirects: 0 });
     expect(res.status()).toBe(308);
@@ -102,19 +110,20 @@ test("every internal link resolves", async ({ page, request }) => {
   expect(broken).toEqual([]);
 });
 
-test("skip link moves focus to the main content", async ({ page, isMobile }) => {
+for (const [route, name, target] of [["/research/brfss", "Skip to content", "main"], ["/research/diffusion", "Skip to the study", "summary"], ["/projects/wayletter", "Skip to the project", "summary"]]) test(`skip link moves focus to the main content on ${route}`, async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard test runs on desktop");
-  await page.goto("/research/relevia");
+  await page.goto(route);
   await page.keyboard.press("Tab");
-  const skip = page.getByRole("link", { name: "Skip to content" });
+  const skip = page.getByRole("link", { name });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#main$/);
+  await expect(page).toHaveURL(new RegExp(`#${target}$`));
+  await expect.poll(() => page.evaluate((id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 140, target)).toBe(true);
 });
 
 test("client-side navigation updates title and canonical", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("/overview");
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Research" }).click();
   await expect(page).toHaveURL(/\/research$/);
@@ -124,74 +133,228 @@ test("client-side navigation updates title and canonical", async ({ page, isMobi
 
 test("mobile menu opens, closes with Escape and returns focus", async ({ page, isMobile }) => {
   test.skip(!isMobile, "menu button only exists on small screens");
-  await page.goto("/");
-  const button = page.getByRole("button", { name: "Menu" });
+  await page.goto("/overview");
+  const button = page.locator(".menu-button"); // reads "Menu", then "Close"
   await button.click();
+  await expect(button).toHaveText("Close");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
   await expect(button).toBeFocused();
 });
 
-test("the home page starts the bubble universe, and it can be paused and cleared", async ({ page, isMobile }) => {
+test("the homepage menu on a phone keeps the overview and CV in reach", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the compact menu is for phones");
   await page.goto("/");
-  // Desktop: starts on its own once the page is idle. Phone: waits for the first touch.
-  if (isMobile) {
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("[data-hero] canvas")).toHaveCount(0);
-    await page.touchscreen.tap(6, 130);
-  }
-  await expect(page.locator("[data-hero] canvas")).toBeVisible({ timeout: 20000 });
-  await expect(page.getByText(/^\d+ \/ \d+ bubbles$/)).toBeVisible();
-  const pause = page.getByRole("button", { name: "Pause" });
-  await pause.click();
-  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Clear" }).click();
-  await expect(page.getByText(/^0 \//)).toBeVisible();
+  const main = page.getByRole("navigation", { name: "Main" });
+  await expect(main.getByRole("link", { name: "Academic overview" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "CV" })).toBeVisible();
+  await main.getByText("Menu", { exact: true }).tap();
+  await expect(main.getByRole("link", { name: "Contact" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(main.getByRole("link", { name: "Contact" })).toBeHidden();
+  await main.getByText("Menu", { exact: true }).tap();
+  await main.getByRole("link", { name: "Projects" }).tap();
+  await expect(page).toHaveURL(/\/projects$/);
 });
 
-test("project pages load their 3D piece lazily and it survives taps", async ({ page, isMobile }) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/projects/hexalock");
-  if (isMobile) {
-    // Tap only once the page has hydrated, or the listener is not there yet.
-    await page.waitForLoadState("networkidle");
-    await page.touchscreen.tap(6, 130);
+test("each main project shows its world, its description and passes the accessibility check", async ({ page }) => {
+  await page.goto("/projects");
+  const rows = page.locator("#featured-projects li");
+  await expect(rows).toHaveCount(6);
+  for (const row of await rows.all()) {
+    await row.scrollIntoViewIfNeeded();
+    await expect(row.locator(".drift__more")).toBeVisible();
+    await expect(row.locator("h2")).toBeVisible();
+    await expect.poll(() => row.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
   }
-  const canvas = page.locator("[data-scene] canvas");
-  await expect(canvas).toBeVisible({ timeout: 20000 });
-  const box = await canvas.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.click(box.x + box.width / 3, box.y + box.height / 3);
-  expect(errors).toEqual([]);
+  const accessibility = await new AxeBuilder({ page })
+    .include("#featured-projects")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations.map((violation) => violation.id)).toEqual([]);
 });
 
-test("the ML Lab models retrain from their sliders and report live accuracy", async ({ page, isMobile }) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  for (const [path, slider, to, pattern] of [
-    ["/ml-lab", "#forest-trees", "7", /^100 trees, .*test accuracy \d+\.\d%/],
-    ["/ml-lab/wine-quality", "#margin-c", "8", /^C = 100 · \d+ of 64 points are support vectors/],
-  ]) {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    if (isMobile) await page.touchscreen.tap(6, 130);
-    await expect(page.locator("[data-scene] canvas")).toBeVisible({ timeout: 20000 });
-    const readout = page.locator("[data-scene] figcaption p[aria-live]");
-    await expect(readout).not.toBeEmpty();
-    await page.locator(slider).fill(to);
-    await expect(readout).toHaveText(pattern);
-  }
-  expect(errors).toEqual([]);
+test("main projects open from the keyboard", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard interaction runs on desktop");
+  await page.goto("/projects");
+  const link = page.locator("#featured-projects a").first();
+  const target = new URL(await link.getAttribute("href"), page.url()).href;
+  await page.keyboard.press("Tab");
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(target);
 });
 
-test("pages other than home never request the WebGL bundle", async ({ page }) => {
+test("one tap opens a main project on a phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch interaction runs on mobile");
+  await page.goto("/projects");
+  for (const index of [0, 3]) {
+    const link = page.locator("#featured-projects a").nth(index);
+    const target = new URL(await link.getAttribute("href"), page.url()).href;
+    await link.tap();
+    await expect(page).toHaveURL(target);
+    await page.goto("/projects");
+  }
+});
+
+test("pages outside the homepage do not request the bubble universe", async ({ page }) => {
   const scripts = [];
   page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
-  for (const r of ["/research/relevia", "/projects", "/archive", "/about"]) {
+  for (const r of ROUTES.filter((route) => route !== "/")) {
     await page.goto(r);
     await page.waitForLoadState("networkidle");
   }
-  expect(scripts.filter((u) => u.includes("BubbleUniverse"))).toEqual([]);
+  expect(scripts.filter((u) => /\/universe-/.test(u))).toEqual([]);
+});
+
+test("reduced motion gives the homepage and the park as still pictures", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "still");
+  await page.goto("/research/relevia");
+  await page.waitForTimeout(2500);
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("links between the app and the two separate pages work, and Back, Forward and refresh with them", async ({ page, isMobile }) => {
+  await page.goto("/research");
+  await page.waitForLoadState("networkidle");
+  await page.locator('main a[href="/research/relevia"]').first().click();
+  await expect(page).toHaveURL(/\/research\/relevia$/);
+  await expect(page.locator("h1")).toHaveText("Relevia");
+  await page.reload();
+  await expect(page.locator("#summary")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveTitle("Research · Bushra Khandoker");
+  await page.goForward();
+  await expect(page.locator("h1")).toHaveText("Relevia");
+  await page.locator(".bar .trail").getByRole("link", { name: "Universe" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("h1")).toHaveText("Bushra Khandoker");
+  const main = page.getByRole("navigation", { name: "Main" });
+  if (isMobile) await main.getByText("Menu", { exact: true }).tap();
+  await main.getByRole("link", { name: "Research" }).click();
+  await expect(page).toHaveTitle("Research · Bushra Khandoker");
+});
+
+test("a deep link opens its chapter, also after a refresh", async ({ page }) => {
+  for (const again of [false, true]) {
+    if (again) await page.reload(); else await page.goto("/research/relevia#safety");
+    await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById("safety").getBoundingClientRect().top))).toBeLessThan(120);
+  }
+});
+
+test("nothing on the two new pages points at a prototype", async ({ request }) => {
+  for (const r of ["/", "/research/relevia"]) {
+    const html = await (await request.get(r)).text();
+    expect(html).not.toMatch(/prototypes\/|localhost|noindex/);
+    for (const [, js] of html.matchAll(/src="(\/assets\/[^"]+\.js)"/g)) expect(await (await request.get(js)).text()).not.toMatch(/prototypes\/|localhost:/);
+  }
+});
+
+test("overview and portfolio switch both ways", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /overview/i }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+  await page.locator("header").getByRole("link", { name: /portfolio/i }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("the locker stores a parcel and returns it", async ({ page }) => {
+  await page.goto("/projects/hexalock#try");
+  await page.waitForLoadState("networkidle"); // a click before the script arrives has nothing to act on
+  const sim = page.locator("#try");
+  await sim.getByRole("button", { name: "Store a parcel" }).click();
+  await expect(sim).toContainText("Pick an empty compartment");
+  await sim.getByRole("button", { name: /^(Compartment )?1/ }).first().click();
+  await expect(sim).toContainText("Put the parcel inside");
+});
+
+test("gallery pictures open in a viewer and close with Escape", async ({ page }) => {
+  await page.goto("/projects/studybuddy");
+  await page.waitForLoadState("networkidle"); // a click before the script arrives has nothing to act on
+  const picture = page.locator(".project-gallery__image").first();
+  await picture.scrollIntoViewIfNeeded();
+  await picture.click();
+  const viewer = page.getByRole("dialog", { name: "Image viewer" });
+  await expect(viewer).toBeVisible();
+  const first = await viewer.locator("img").getAttribute("src");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator("img")).not.toHaveAttribute("src", first);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(page.locator(".project-gallery__image").nth(1)).toBeFocused(); // the picture last viewed
+});
+
+test("nothing stays hidden after jumping to the end of a page", async ({ page }) => {
+  for (const route of ["/", "/research/brfss", "/projects"]) {
+    await page.goto(route);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect(page.locator("[data-waiting]")).toHaveCount(0);
+  }
+});
+
+test("the contact form explains what is missing and reports a failed send", async ({ page }) => {
+  await page.route("**/api/contact", (route) => route.fulfill({ status: 500, json: { error: "down" } }));
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("form :invalid, form [aria-invalid=true]").first()).toBeAttached();
+  await page.getByLabel("Your email address").fill("visitor@example.com");
+  await page.getByLabel("Message").fill("A test message that never leaves this browser.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+});
+
+test("the CV is a PDF at a stable address", async ({ request }) => {
+  const res = await request.get("/cv/Bushra-Khandoker-CV.pdf");
+  expect(res.status()).toBe(200);
+  expect((await res.body()).subarray(0, 4).toString()).toBe("%PDF");
+});
+
+test("the two ways of reducing stock end differently", async ({ page }) => {
+  await page.goto("/projects/bushal#try");
+  await page.waitForLoadState("networkidle"); // a click before the script arrives has nothing to act on
+  const sim = page.locator("#try");
+  await sim.getByRole("button", { name: "Check now, reduce later" }).click();
+  await expect(sim).toContainText("Two people have bought one item", { timeout: 9000 });
+  await expect(sim.locator(".race__stock")).toContainText("−1");
+  await sim.getByRole("button", { name: "Lock, check and reduce together" }).click();
+  await expect(sim).toContainText("One order, one refusal", { timeout: 9000 });
+  await expect(sim.locator(".race__stock")).toContainText("0");
+});
+
+test("an unchecked sentence never reaches the reader", async ({ page }) => {
+  await page.goto("/projects/relevia-app#try");
+  await page.waitForLoadState("networkidle"); // a click before the script arrives has nothing to act on
+  const sim = page.locator("#try");
+  await sim.getByRole("button", { name: "Checked sentences" }).click();
+  const shown = sim.locator("dd[aria-live]");
+  const seen = [];
+  for (let i = 0; i < 30; i += 1) { seen.push(await shown.textContent()); await page.waitForTimeout(220); }
+  await expect(sim).toContainText("never reached the screen", { timeout: 9000 });
+  expect(seen.join(" ")).not.toContain("0000");
+});
+
+test("the grapher explains a mistake and recovers", async ({ page }) => {
+  await page.goto("/projects/studybuddy#try");
+  await page.waitForLoadState("networkidle"); // a click before the script arrives has nothing to act on
+  const field = page.locator("#try").getByLabel("z =");
+  await field.fill("sin(x");
+  await expect(page.locator("#try")).toContainText("bracket is not closed");
+  await field.fill("x*y");
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+});
+
+test("project models are released when far away, and each has a described still", async ({ page }) => {
+  await page.goto("/projects");
+  await page.mouse.move(300, 300);
+  for (const y of [0, 2000, 4000, 0]) {
+    await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
+    await page.waitForTimeout(900);
+    expect(await page.locator(".stage canvas").count()).toBeLessThanOrEqual(2);
+  }
+  for (const img of await page.locator(".stage > img").all()) await expect(img).toHaveAttribute("alt", /.{20,}/);
 });

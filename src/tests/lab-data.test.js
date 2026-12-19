@@ -11,7 +11,7 @@ describe("ML Lab experiments", () => {
     expect(new Set(experiments.map((e) => e.slug)).size).toBe(experiments.length);
     expect(new Set(experiments.map((e) => e.number)).size).toBe(experiments.length);
     for (const e of experiments) {
-      expect(pages[`/ml-lab/${e.slug}`], e.slug).toBeDefined();
+      expect(pages[`/projects/${e.slug}`], e.slug).toBeDefined();
       expect(getExperiment(e.slug)).toBe(e);
     }
   });

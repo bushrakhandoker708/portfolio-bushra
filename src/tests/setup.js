@@ -27,3 +27,4 @@ globalThis.IntersectionObserver ??= class {
     return [];
   }
 };
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
