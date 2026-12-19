@@ -108,7 +108,7 @@ export function IntervalPlot({ rows, domain, ticks, unit = "", reference = 0, fo
         <span className="hidden sm:block" />
         <div className="relative h-5">
           {ticks.map((t) => (
-            <span key={t} className="num absolute -translate-x-1/2 text-[0.7rem] text-faint" style={{ left: `${x(t)}%` }}>
+            <span key={t} className="num absolute -translate-x-1/2 text-xs text-faint last:-translate-x-full first:translate-x-0" style={{ left: `${x(t)}%` }}>
               {format(t)}
             </span>
           ))}

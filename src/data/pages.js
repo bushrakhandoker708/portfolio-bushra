@@ -3,6 +3,8 @@ import { profile } from "./profile";
 import { relevia } from "./research";
 import { projects } from "./projects";
 import { experiments } from "./lab";
+import { diffusion } from "./diffusion";
+import { brfss } from "./brfss";
 
 const person = {
   "@type": "Person",
@@ -21,14 +23,18 @@ const person = {
  */
 export const pages = {
   "/": {
-    title: "Bushra Khandoker · Reliable ML, resource-efficient AI and research engineering",
+    title: "Bushra Khandoker · Computer Science portfolio",
     description:
-      "Computer Science undergraduate at Swansea University working on reliable small language models, reproducible machine learning and resource-efficient AI.",
+      "Computer Science undergraduate at Swansea University studying how machine learning models fail: research, interactive studies, software projects and academic CV.",
     jsonLd: { "@context": "https://schema.org", ...person },
   },
   "/research": {
     title: "Research · Bushra Khandoker",
-    description: "Independent research on small language models for supportive dialogue: prompting, safety routing and local inference cost.",
+    description: "Four studies in judging machine learning models: small language models, diffusion and attention, classification, and health survey prediction.",
+  },
+  "/thinking": {
+    title: "How I think · Bushra Khandoker",
+    description: "Three results that looked better than they were: attention and handwriting, accuracy and a minority class, and a positive average from a small pilot.",
   },
   "/research/relevia": {
     title: "Relevia: supportive dialogue with small language models · Bushra Khandoker",
@@ -44,16 +50,60 @@ export const pages = {
       isBasedOn: relevia.repos.research,
     },
   },
-  "/ml-lab": {
-    title: "ML Lab: experiments and foundations · Bushra Khandoker",
-    description:
-      "Machine learning experiments on real data, each with its protocol, decisions, results and limitations, built on study notes in linear algebra, calculus, probability and classical machine learning.",
+  "/research/diffusion": {
+    title: "Does attention preserve handwriting? · Bushra Khandoker",
+    description: diffusion.summary,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: diffusion.title,
+      abstract: diffusion.summary,
+      learningResourceType: "University coursework",
+      isBasedOn: diffusion.repository,
+      author: { "@type": "Person", name: profile.name, url: SITE_URL },
+      url: `${SITE_URL}/research/diffusion`,
+    },
+  },
+  "/projects/wayletter": {
+    title: "WayLetter: an Android application for events and letters · Bushra Khandoker",
+    description: "An Android application in Kotlin for discovering events, making plans and sending invitations as letters. How it is built, which rules protect it and how it was tested.",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "WayLetter",
+      operatingSystem: "Android",
+      applicationCategory: "LifestyleApplication",
+      creativeWorkStatus: "University coursework, not released",
+      author: { "@type": "Person", name: profile.name, url: SITE_URL },
+      url: `${SITE_URL}/projects/wayletter`,
+    },
+  },
+  "/research/brfss": {
+    title: "Comparing health survey models (in progress) · Bushra Khandoker",
+    description: brfss.summary,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: brfss.title,
+      abstract: brfss.summary,
+      creativeWorkStatus: "Study design",
+      author: { "@type": "Person", name: profile.name, url: SITE_URL },
+      url: `${SITE_URL}/research/brfss`,
+    },
+  },
+  "/overview": {
+    title: "Academic overview · Bushra Khandoker",
+    description: "One printable page: research, machine learning results, education, projects, skills with evidence and achievements.",
+  },
+  "/journey": {
+    title: "Journey · Bushra Khandoker",
+    description: "How mathematics competitions, art and computing connect, from 2017 to now.",
   },
   ...Object.fromEntries(
     experiments.map((e) => [
-      `/ml-lab/${e.slug}`,
+      `/projects/${e.slug}`,
       {
-        title: `${e.short}: ${e.kind.toLowerCase()} · ML Lab · Bushra Khandoker`,
+        title: `${e.short}: ${e.kind.toLowerCase()} · Bushra Khandoker`,
         description: e.summary,
         jsonLd: {
           "@context": "https://schema.org",
@@ -64,14 +114,14 @@ export const pages = {
           dateModified: e.date,
           author: { "@type": "Person", name: profile.name, url: SITE_URL },
           isBasedOn: e.links[0]?.href,
-          url: `${SITE_URL}/ml-lab/${e.slug}`,
+          url: `${SITE_URL}/projects/${e.slug}`,
         },
       },
     ]),
   ),
   "/projects": {
     title: "Projects · Bushra Khandoker",
-    description: "Project stories told from the question up: StudyBuddy, Bushal, the Relevia app and HEXALOCK, with the decisions, the bugs and what is still open.",
+    description: "Software and machine learning projects: purpose, implementation, contribution and limitations, with screenshots and source repositories.",
   },
   ...Object.fromEntries(
     projects.map((p) => [
@@ -94,6 +144,10 @@ export const pages = {
     title: "About · Bushra Khandoker",
     description: "Education at Swansea University, research interests and selected achievements.",
   },
+  "/contact": {
+    title: "Contact · Bushra Khandoker",
+    description: "Get in touch with Bushra Khandoker about research, postgraduate study and software projects.",
+  },
   "/cv": {
     title: "Curriculum vitae · Bushra Khandoker",
     description: "Academic CV: education, research, projects and technical skills.",
@@ -113,6 +167,8 @@ export const NOT_FOUND = {
 export const redirects = {
   "/my-works": "/projects",
   "/my-story": "/about",
+  "/ml-lab": "/projects",
+  "/ml-lab/wine-quality": "/projects/wine-quality",
 };
 
 export const metaFor = (path) => pages[path] ?? NOT_FOUND;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/transition";
 import { mlLab } from "../data/mlLab";
 import { allTags, experiments, experimentsUsing } from "../data/lab";
 import { repoTree } from "../data/site";
@@ -21,7 +21,7 @@ function ExperimentCard({ e }) {
     <article className="group relative py-10 sm:py-12">
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] xl:gap-14">
         <div>
-          <p className="font-label text-xs font-semibold uppercase tracking-label text-accent">
+          <p className="font-label text-xs font-semibold tracking-normal text-accent">
             Experiment {String(e.number).padStart(2, "0")} · {e.kind} · {e.period}
           </p>
           <h3 className="mt-3 text-2xl font-semibold sm:text-3xl 2xl:text-4xl">

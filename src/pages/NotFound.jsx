@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/transition";
 import { PageHeader } from "../components/ui";
 
 export default function NotFound() {

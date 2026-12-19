@@ -60,11 +60,11 @@ export function MetricExplorer({ metrics, models }) {
             return (
               <li key={m.label} className="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(9rem,12rem)_1fr_4.5rem] sm:items-center sm:gap-4">
                 <span className={`text-sm ${m.baseline ? "text-faint" : "text-muted"}`}>{m.label}</span>
-                <span className="relative block h-6 overflow-hidden rounded-md bg-white/[0.04]">
+                <span className="relative block h-6 overflow-hidden rounded-md bg-ink/[0.04]">
                   <span
                     className={`absolute inset-y-0 left-0 rounded-md motion-safe:transition-[width] motion-safe:duration-700 ${
                       m.baseline
-                        ? "border border-dashed border-faint/60 bg-white/[0.06]"
+                        ? "border border-dashed border-faint/60 bg-ink/[0.06]"
                         : lead
                           ? "bg-gradient-to-r from-accent/70 to-accent"
                           : "bg-accent-2/45"
@@ -86,7 +86,7 @@ export function MetricExplorer({ metrics, models }) {
         </ul>
         <div className="mt-2 hidden grid-cols-[minmax(9rem,12rem)_1fr_4.5rem] gap-4 sm:grid" aria-hidden="true">
           <span />
-          <span className="num flex justify-between text-[0.7rem] text-faint">
+          <span className="num flex justify-between text-xs text-faint">
             <span>0</span>
             <span>0.5</span>
             <span>1</span>
@@ -131,7 +131,7 @@ export function LabelExplorer({ scores, cut: used }) {
           const isGood = s.score >= cut;
           return (
             <div key={s.score} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <span className="num text-[0.7rem] text-faint">{s.n.toLocaleString("en-GB")}</span>
+              <span className="num text-xs text-faint">{s.n.toLocaleString("en-GB")}</span>
               <span
                 className={`w-full rounded-t-md motion-safe:transition-colors motion-safe:duration-500 ${isGood ? "bg-teal/75" : "bg-rose/70"}`}
                 style={{ height: `${Math.max((s.n / max) * 100, 1.5)}%` }}
@@ -187,7 +187,7 @@ export function ErrorsByScore({ rows, cut, model }) {
         {rows.map((r) => (
           <li key={r.score} className="grid grid-cols-[2.5rem_1fr_7.5rem] items-center gap-3">
             <span className={`num text-sm ${r.score >= cut ? "text-teal" : "text-rose"}`}>{r.score}</span>
-            <span className="relative block h-5 rounded bg-white/[0.04]">
+            <span className="relative block h-5 rounded bg-ink/[0.04]">
               <span
                 className={`absolute inset-y-0 left-0 rounded ${r.n < 10 ? "border border-dashed border-gold/60 bg-gold/15" : "bg-gold/70"}`}
                 style={{ width: `${Math.max(r.error * 100, 0.8)}%` }}
@@ -247,7 +247,7 @@ export function CorrelationBars({ rows }) {
       </ul>
       <div className="mt-2 hidden grid-cols-[10rem_1fr_4rem] gap-4 sm:grid" aria-hidden="true">
         <span />
-        <span className="num flex justify-between text-[0.7rem] text-faint">
+        <span className="num flex justify-between text-xs text-faint">
           <span>−0.45</span>
           <span>0</span>
           <span>+0.45</span>
