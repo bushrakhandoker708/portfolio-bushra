@@ -65,7 +65,7 @@ main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__ti
 .farewell .page-header__title { font-size: clamp(2.6rem, 5vw, 5.25rem); max-width: 9em; }
 .farewell__line { margin-top: 1.6rem; max-width: 29rem; font: 400 clamp(1.375rem, 1.75vw, 1.625rem)/1.35 var(--face); } .farewell__mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-top: 1.8rem; color: rgb(var(--muted)); } .farewell__mail a { color: rgb(var(--ink)); overflow-wrap: anywhere; }
 @media (max-width: 1023px) { .farewell__place::after { background: rgb(14 14 10 / 0.55); } .farewell__grid { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 3.5rem; } }
-.letter-sheet { position: relative; perspective: 70rem; color: #2a211a; --ink-line: rgb(74 50 34 / 0.34); }
+.letter-sheet { color-scheme: light; position: relative; perspective: 70rem; color: #2a211a; --ink-line: rgb(74 50 34 / 0.34); }
 .letter-sheet > *::before { content: ""; position: absolute; inset: 0; background: url("../assets/plaster/grain.webp") 0 0 / 256px; opacity: 0.22; pointer-events: none; }
 .letter-sheet > * { position: relative; padding: clamp(1.6rem, 4vw, 3.5rem); background: linear-gradient(rgb(90 60 40 / 0) 49.7%, rgb(90 60 40 / 0.13) 50%, rgb(255 255 255 / 0.3) 50.25%, rgb(90 60 40 / 0) 51.2%), linear-gradient(118deg, #f0e5d0, #e3d4b9 62%, #d3c09f); box-shadow: 0 50px 90px -30px rgb(0 0 0 / 0.8), 0 14px 30px rgb(0 0 0 / 0.4); }
 @media (min-width: 1024px) { .letter-sheet > form { rotate: 0.7deg; } }
@@ -82,5 +82,7 @@ main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__ti
 .letter-sheet :is(button, h2, [tabindex]):focus-visible { outline: 2px solid #8d302b; outline-offset: 3px; }
 .wax { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: radial-gradient(circle at 34% 28%, #c9675c, transparent 34%), radial-gradient(circle, #8e302b 52%, #6a201d 56%, #a03c35 62%, #74251f); color: #f0c9b4; font: 400 1.4rem/1 var(--face); box-shadow: 0 3px 8px rgb(40 10 8 / 0.55), inset 0 -2px 5px rgb(50 8 8 / 0.5); }
 .letter-sent { min-height: 24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; text-align: center; transform-origin: 50% 0; } .letter-sent .wax { width: 5.5rem; height: 5.5rem; font-size: 2.8rem; } .letter-sent h2 { margin-block: 0.5rem; } .letter-again { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-.letter-error { margin-top: 1.4rem; padding: 0.9rem 1rem; border-left: 3px solid #8d302b; background: rgb(141 48 43 / 0.1); color: #54201c; }
+.letter-error { margin-top: 1.4rem; padding: 0.9rem 1rem; border-left: 3px solid #8d302b; background: rgb(141 48 43 / 0.1); color: #54201c; } .letter-error a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.3rem; font-weight: 600; color: #54201c; text-decoration: underline; text-underline-offset: 0.25em; }
+/* The browser's own fill colour would lay a grey box over the paper. */
+.letter-sheet input:autofill { -webkit-text-fill-color: #2a211a; transition: background-color 99999s; }
 @media (max-width: 620px) { .letter-from { grid-template-columns: minmax(0, 1fr); } .letter-send { width: 100%; } }

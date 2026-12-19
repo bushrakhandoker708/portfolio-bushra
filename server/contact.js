@@ -51,8 +51,8 @@ export function createContactHandler({ env = process.env, fetchImpl = fetch, now
     if (!UUID.test(data.requestId ?? "")) return send(400, { error: "Please refresh the page and try again." });
 
     const key = env.RESEND_API_KEY;
-    const from = env.CONTACT_FROM || env.RESEND_FROM_EMAIL || env.RESEND_FROM;
-    if (!key || !from) return send(503, { error: "The contact form is temporarily unavailable. Please use the email address beside the form." });
+    const from = env.CONTACT_FROM || env.RESEND_FROM_EMAIL || env.RESEND_FROM || "Portfolio <onboarding@resend.dev>"; // Resend's shared sender, which only delivers to the account owner's address
+    if (!key) return send(503, { error: "The form can’t send messages at the moment. Your message is ready to send from your own email instead." });
     const ip = String(req.headers["x-vercel-forwarded-for"] || req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0];
     const bucket = createHash("sha256").update(ip).digest("hex");
     const time = now();

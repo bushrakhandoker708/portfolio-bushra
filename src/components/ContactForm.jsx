@@ -1,11 +1,16 @@
 import { useRef, useState } from "react";
 import { m } from "framer-motion";
+import { mailto } from "./Contact";
 import { MediaReveal } from "./MediaMotion";
+
+/** The same message as an email draft, for when the site can’t send it. */
+const draft = ({ name, message }) => `${mailto()}?subject=${encodeURIComponent("Message from your portfolio")}&body=${encodeURIComponent(`Hi Bushra,\n\n${message}${name ? `\n\n${name}` : ""}`)}`;
 
 /** The message form used on the contact page and at the end of the homepage. Sends through /api/contact. */
 export default function ContactForm({ as: Heading = "h2" }) {
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
   const [length, setLength] = useState(0);
   const submission = useRef(null);
   const status = useRef(null);
@@ -29,6 +34,7 @@ export default function ContactForm({ as: Heading = "h2" }) {
       submission.current = null;
     } catch (failure) {
       setState("error");
+      setEmail(draft(fields));
       setError(failure.name === "TimeoutError" || failure instanceof TypeError ? "Delivery could not be confirmed. Your message is still here; you can try again or email me directly." : failure.message);
     }
     requestAnimationFrame(() => status.current?.focus());
@@ -50,7 +56,7 @@ export default function ContactForm({ as: Heading = "h2" }) {
           <label htmlFor="contact-email">Your email address<input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={state === "sending"} /></label>
           <div hidden aria-hidden="true"><label htmlFor="contact-website">Leave this field empty<input id="contact-website" name="website" tabIndex={-1} autoComplete="off" /></label></div>
         </div>
-        {error && <p ref={status} tabIndex={-1} role="alert" className="letter-error">{error}</p>}
+        {error && <div ref={status} tabIndex={-1} role="alert" className="letter-error"><p>{error}</p><a href={email}>Open it in your email app</a></div>}
         <div className="letter-end">
           <button type="submit" className="letter-send" disabled={state === "sending"}><span className="wax" aria-hidden="true">B</span>{state === "sending" ? "Sending…" : "Send message"}</button>
           <p>It goes to my inbox with your address, so I can reply.</p>
