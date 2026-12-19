@@ -45,12 +45,12 @@ next-env.d.ts
 
 # Environment files
 .env*
+!.env.example
 
 # Confidential: recommendation letters must never be published
 src/assets/recommendation/
 # Outdated CV (contains BUET, phone number, EmpowerEd) - do not publish
 src/assets/resume/
-.claude/
 
 # Original full-size assets kept locally only (optimised copies live in src/assets/img)
 legacy-assets/
@@ -59,3 +59,12 @@ test-results/
 playwright-report/
 
 docs/
+
+# Blender renders are rebuilt by blender/run.sh; the .blend files in blender/source are kept
+blender/renders/*
+!blender/renders/relevia-home.png
+dist-prototypes/
+
+# Blender backups and Python caches
+*.blend1
+__pycache__/
