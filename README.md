@@ -51,3 +51,7 @@ The browser tests cover desktop and mobile layouts, direct route loading, metada
 Serve the built site over HTTP at the domain root; opening index.html from disk will not resolve asset URLs. The contact form requires the server function and mail settings described in .env.example. Keep secrets outside source control. Static hosting supports the email link.
 
 Edit academic-cv.html after installing the fonts via npm ci. Print it to A4 without browser headers or footers and replace public/cv/Bushra-Khandoker-CV.pdf. Rebuild the site. Check the degree wording, dates, marks and current modules against university records before submitting. Confirm your personal HEXALOCK work and permissions for coursework screenshots. Only use public summaries of assessed work until release is permitted. The BRFSS material is a proposed comparison. No results are claimed.
+
+## Adding a credential
+
+Put the original PDF in `public/credentials`, take its artwork out with `scripts/credential-art.py`, add an entry to `src/data/credentials.js`, then make its still with `scripts/credential-still.mjs` against a running build. The academic overview and CV page pick it up from there. A journey milestone is added in `src/data/journey.js`, the PDF CV in `academic-cv.html`, and the new PDF must be approved in `src/tests/content-safety.test.js`.
