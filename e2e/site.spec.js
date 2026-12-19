@@ -306,6 +306,20 @@ test("the contact form explains what is missing and reports a failed send", asyn
   await page.getByLabel("Message").fill("A test message that never leaves this browser.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
+  const draft = new URL(await page.getByRole("link", { name: "Open it in your email app" }).getAttribute("href"));
+  expect(draft.protocol).toBe("mailto:");
+  expect(draft.searchParams.get("body")).toContain("A test message that never leaves this browser.");
+});
+
+test("the WayLetter buttons stay clear of the phone on upright screens", async ({ page }) => {
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [393, 754], [390, 844], [412, 915], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/projects/wayletter");
+    await page.waitForSelector(".tale[data-live]");
+    await page.evaluate(() => document.fonts.ready);
+    const gap = () => page.evaluate(() => document.querySelector(".stage-flat .phone").getBoundingClientRect().top - Math.max(...[...document.querySelectorAll(".tale .title a")].map((a) => a.getBoundingClientRect().bottom)));
+    await expect.poll(gap, { message: `${width}x${height}` }).toBeGreaterThan(12);
+  }
 });
 
 test("the CV is a PDF at a stable address", async ({ request }) => {
