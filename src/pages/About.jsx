@@ -5,6 +5,8 @@ import { education } from "../data/education";
 import { achievements, additionalAchievements, experience } from "../data/achievements";
 import { moments } from "../data/moments";
 import bridge from "../assets/img/bridge.webp";
+import bridgeLg from "../assets/img/bridge-lg.webp";
+import bridgeMd from "../assets/img/bridge-md.webp";
 import bridgeSm from "../assets/img/bridge-sm.webp";
 
 const [olympiad, scienceFair, stage] = moments;
@@ -47,22 +49,22 @@ export default function About() {
     <div className="about">
       <header className="band band--night hello">
         <div className="wrap hello__grid">
-          <h1 className="hello__name">Hello, I’m <span className="red">Bushra</span></h1>
+          <h1 className="hello__name"><span>Hello, I’m</span> <span className="red">Bushra</span></h1>
           <figure className="hello__me">
             <picture>
-              <source media="(max-width: 600px)" srcSet={bridgeSm} width="780" height="900" />
-              <img src={bridge} alt="Bushra Khandoker taking a selfie by the Thames at night, in a black headscarf, round glasses and a long green coat. Tower Bridge is lit up behind." width="1600" height="900" fetchPriority="high" />
+              <source media="(max-width: 560px)" srcSet={bridgeSm} width="1064" height="1430" />
+              <source media="(max-width: 739px), (max-width: 1023px) and (orientation: portrait)" srcSet={bridgeMd} width="1920" height="1540" />
+              <img src={bridge} srcSet={`${bridge} 1600w, ${bridgeLg} 3200w`} sizes="max(80vw, 96rem)" alt="Bushra Khandoker taking a selfie by the Thames at night, in a black headscarf, round glasses and a long green coat. Tower Bridge is lit up behind." width="1600" height="900" fetchPriority="high" />
             </picture>
           </figure>
           <div className="hello__words">
             <p>
-              I’m a final-year Computer Science student at {profile.affiliation}. I enjoy working through a problem in mathematics,
-              building something I can use, and understanding where it falls short. My projects bring together these interests through
-              language models, browser-based learning tools and web applications.
+              I’m a final-year Computer Science student at {profile.affiliation}. I like turning questions into experiments,
+              building things I can use, and understanding where they fall short.
             </p>
             <p>
-              Before university, I took part in mathematics and physics Olympiads, led science-fair teams and served as a house prefect.
-              I want to pursue a master’s in machine learning to study experimental design, uncertainty and efficient inference. Alongside computing, I draw, paint and make models.
+              My interests lie in machine learning, particularly how models behave under uncertainty and limited resources.
+              Outside computing, I draw, paint and make models.
             </p>
             <nav aria-label="About sections">
               <a href="#education">Education</a>
@@ -86,6 +88,8 @@ export default function About() {
         <div className="aside">
           <h3>Research interests</h3>
           <ul>{interests.map((i) => <li key={i}>{i}</li>)}</ul>
+          <h3>What comes next</h3>
+          <p>I want to pursue a master’s in machine learning to study experimental design, uncertainty and efficient inference.</p>
           <h3>Before the degree</h3>
           {earlier.map((e) => <p key={e.award}>{e.award}. {e.institution}{e.detail ? `, ${e.detail}` : ""}.</p>)}
         </div>

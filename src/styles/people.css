@@ -14,13 +14,41 @@
 .band a { color: rgb(var(--ink)); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 5px; } .band a:hover { color: var(--mark); } .band :is(a, summary):focus-visible { outline: 2px solid var(--mark); outline-offset: 4px; }
 main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__title { font-size: clamp(2.2rem, 6.9vw, 7.25rem); }
 
-.hello { margin-top: calc(-1 * var(--header)); padding-top: var(--header); overflow: clip; }
-.hello__grid { display: grid; grid-template-rows: auto 1fr; gap: clamp(1.4rem, 3.5svh, 2.6rem); }
-.hello__name { position: relative; z-index: 1; padding-top: clamp(1.6rem, 6svh, 4.5rem); font-size: clamp(3.6rem, min(11.4vw, 21svh), 12.4rem) !important; line-height: 0.86 !important; letter-spacing: -0.015em; max-width: none !important; white-space: nowrap; margin-left: -0.075em; color: rgb(var(--ink)); } .hello__name span { display: block; width: max-content; padding-right: 0.06em; }
-.hello__words { position: relative; z-index: 1; width: min(36rem, 42vw); padding-bottom: clamp(2.5rem, 7svh, 5rem); } .hello__words p { font-size: 1.125rem; line-height: 1.62; } .hello__words p + p { margin-top: 1.1rem; }
-.hello nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.2rem; } .hello nav a { line-height: 44px; }
-/* The photo is the room: its night sky runs into the dark wall, so it has no edge on the side of the words. */
-.hello__me { position: absolute; inset: 0 0 0 22%; margin: 0; } .hello__me img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 12% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.2) 27%, #000 47%); mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.2) 27%, #000 47%); }
+/*
+ * The opening, as one night scene. The ground is the colour of the photo's own sky, so the photo has
+ * no edge on the side of the words. The grain is faint and thins out before it reaches the portrait.
+ * --edge is the page margin, --words the column, --from where the photo starts. The fade follows the
+ * end of the name or the words, whichever is longer, so the city lights stay off them.
+ */
+.hello { --night: #131314; --satin: linear-gradient(100deg, #bc4840, #cb5b50 24%, #b8463f 48%, #c25147 72%, #b8463f); --size: clamp(3.5rem, 9.4vw, 9.5rem); --edge: max(clamp(1.25rem, 4.6vw, 4rem), (100vw - 94rem) / 2); --words: min(34.5rem, 42vw); --from: max(min(21vw, 50vw - 24rem), (100vw - 94rem) / 2 + 16rem); --clear: calc(var(--edge) + max(var(--words), 3.8 * var(--size)) - var(--from)); margin-top: calc(-1 * var(--header)); padding-top: var(--header); overflow: clip; background: var(--night); }
+.hello::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.32; background: url("../assets/plaster/grain.webp") 0 0 / 256px; -webkit-mask-image: linear-gradient(90deg, #000 20%, transparent 62%); mask-image: linear-gradient(90deg, #000 20%, transparent 62%); }
+.hello__grid { display: grid; grid-template-rows: auto auto; align-content: center; gap: clamp(1.2rem, 3.4svh, 2.2rem); min-height: calc(min(100svh, 54rem) - var(--header)); padding-block: clamp(1.4rem, 4svh, 3rem) clamp(1.6rem, 5svh, 3.4rem); }
+.hello__name { position: relative; z-index: 1; margin-left: -0.04em; font-size: var(--size) !important; line-height: 0.93 !important; letter-spacing: -0.025em; font-kerning: normal; max-width: none !important; white-space: nowrap; color: rgb(var(--ink)); } .hello__name > span { display: block; width: max-content; padding-right: 0.06em; }
+.hello__words { position: relative; z-index: 1; width: var(--words); } .hello__words p { font-size: clamp(1.125rem, 1.35vw, 1.25rem); line-height: 1.58; color: rgb(var(--ink) / 0.94); text-wrap: pretty; } .hello__words p + p { margin-top: 0.9em; }
+.hello nav { display: flex; flex-wrap: wrap; gap: 0 clamp(0.7rem, 2.4vw - 0.75rem, 1.75rem); margin-top: 1rem; } .hello nav a { font-size: 1.0625rem; line-height: 44px; text-underline-offset: 6px; transition: color var(--t-hover), text-underline-offset var(--t-hover) var(--ease-out); } .hello nav a:hover { color: var(--c-touch); text-underline-offset: 9px; }
+.hello__me { --fade: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.04) calc(var(--clear) - 11rem), rgb(0 0 0 / 0.12) calc(var(--clear) - 4rem), rgb(0 0 0 / 0.26) var(--clear), rgb(0 0 0 / 0.5) calc(var(--clear) + 3rem), rgb(0 0 0 / 0.76) calc(var(--clear) + 6rem), rgb(0 0 0 / 0.93) calc(var(--clear) + 9rem), #000 calc(var(--clear) + 12rem)); position: absolute; inset: 0 0 0 var(--from); margin: 0; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.hello__me img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
+/* Shade on the white railing alone, drawn to the photo's own measurements; it stops short of the figure. */
+.hello__me::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("../assets/img/railing-shade.svg") 0 50% / cover no-repeat; }
+
+/* Over the opening the menu bar is part of the sky; it turns solid as the page moves under it. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes bar-in { from { opacity: 0; } }
+    body:has([data-page="/about"]) .site-header { background: none; backdrop-filter: none; }
+    body:has([data-page="/about"]) .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(var(--canvas) / 0.94); animation: bar-in linear both; animation-timeline: scroll(root); animation-range: 0 9rem; }
+    html.menu-open .site-header::before { animation: none !important; }
+  }
+}
+
+/* It arrives once: the photo comes up, then the two lines, then the words. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hello-rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes hello-light { from { opacity: 0; } }
+  .hello__me { animation: hello-light 750ms var(--ease-out) backwards; }
+  .hello__name > span { animation: hello-rise 620ms var(--ease-out) backwards; } .hello__name > span + span { animation-delay: 90ms; }
+  .hello__words p { animation: hello-light 500ms 160ms var(--ease-out) backwards; } .hello nav { animation: hello-light 420ms 260ms var(--ease-out) backwards; }
+}
 
 .degree { grid-column: 1 / 9; } .degree__when, .lead__when { font-size: 1.125rem; color: var(--mark) !important; } .band .degree h3 { margin-top: 0.4rem; font-size: clamp(2.3rem, 5vw, 5rem); line-height: 1; } .degree__award { margin-top: 1rem; max-width: 34rem; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.4; }
 .degree__note { margin-top: 2.2rem; } .degree ul { margin-top: 0.8rem; columns: 2; column-gap: 2rem; border-top: 1px solid var(--line); padding-top: 0.6rem; } .degree li { padding-block: 0.35rem; break-inside: avoid; }
@@ -45,18 +73,19 @@ main:has(.about) + .further.wrap { margin-top: 0; } .band-achievements .band__ti
   .aside { padding: 1.6rem 0 0; border-left: 0; border-top: 1px solid var(--line); } .achievements__photo { margin: 0; order: 1; } .achievements__maths { order: 2; } .achievements__school { order: 3; } .experience__stage { margin-right: 0; }
   .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .hang li:nth-child(n) { grid-column: auto; } .hang li:is(:nth-child(1), :nth-child(4), :nth-child(5)) { grid-column: 1 / -1; } .hang li:nth-child(4) { width: 72%; margin-left: auto; }
 }
-@media (min-width: 901px) and (max-width: 1150px) { .hello__me img { object-position: 28% 50%; } }
-/* Below a desktop: the greeting, then the photo from edge to edge with its sky rising into the wall, then the words. */
-@media (max-width: 900px) {
-  .hello__grid { display: flex; flex-direction: column; gap: 0; } .hello__name { font-size: 13.6vw !important; }
-  .hello__me { position: relative; inset: auto; width: 100vw; margin-inline: calc(50% - 50vw); margin-top: -4vw; aspect-ratio: 4 / 3; } .hello__me img { object-position: 62% 50%; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
-  .hello__words { width: auto; max-width: 40rem; padding-block: 1.8rem 2.4rem; }
+/* A phone on its side: the photo takes the full width, moved along so the raised hand stays in. */
+@media (min-width: 740px) and (max-width: 900px) and (orientation: landscape) {
+  .hello { --from: 0px; } .hello__me img { object-position: 20% 50%; } .hello__me::after { background-position: 20% 50%; } .hello nav { gap: 0 0.8rem; }
 }
-@media (max-width: 600px) {
-  .hello__name { align-self: flex-start; padding-top: 1.3rem; font-size: min(14.6vw, 7rem) !important; line-height: 0.9 !important; }
-  .hello__me { aspect-ratio: 780 / 900; } .hello__me img { object-position: 50% 50%; }
-  .hello__words p { font-size: clamp(1.0625rem, 4.5vw, 1.1875rem); line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
+/* Upright and narrow screens: the greeting, the photo from edge to edge with its sky rising into the wall, then the words. */
+@media (max-width: 739px), (max-width: 1023px) and (orientation: portrait) {
+  .hello__grid { display: flex; flex-direction: column; gap: 0; min-height: 0; padding-block: clamp(1.2rem, 3.4vw, 2rem) 2rem; }
+  .hello__name { align-self: flex-start; font-size: 14.2vw !important; }
+  .hello__me { position: relative; inset: auto; width: 100vw; margin: -3vw calc(50% - 50vw) 0; aspect-ratio: 960 / 770; } .hello__me { --fade: linear-gradient(transparent, rgb(0 0 0 / 0.5) 7%, #000 17%, #000 80%, rgb(0 0 0 / 0.6) 91%, transparent); } .hello__me::after { background-size: 166.67% 116.88%; background-position: 51.56% 92.3%; }
+  .hello::before { -webkit-mask-image: none; mask-image: none; } .hello nav { gap: 0 1.5rem; }
+  .hello__words { width: auto; max-width: 38rem; padding-top: 0.6rem; } .hello__words p { font-size: 1.125rem; }
 }
+@media (max-width: 560px) { .hello__name { font-size: 15.8vw !important; } .hello__me { aspect-ratio: 532 / 715; } .hello__me::after { background-size: 300.75% 125.87%; background-position: 46.07% 89.19%; } .hello nav { max-width: 21rem; gap: 0 1.5rem; } }
 @media (max-width: 480px) { .degree ul { columns: 1; } .years li { gap: 0.6rem; } }
 
 /* ---- Contact: a letter to write, on paper ---- */
