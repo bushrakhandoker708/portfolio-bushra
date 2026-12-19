@@ -10,7 +10,7 @@ export default function RepoActivity({ repo, short = false, className = "" }) {
   return (
     <p className={`flex flex-wrap items-center gap-x-2 text-sm text-faint ${className}`}>
       {a.active && (
-        <span className="inline-flex items-center gap-1.5 font-label text-xs font-semibold uppercase tracking-label text-teal">
+        <span className="inline-flex items-center gap-1.5 font-label text-xs font-semibold tracking-normal text-teal">
           <span aria-hidden="true" className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-teal" />

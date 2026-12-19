@@ -13,7 +13,7 @@ export function StoryMedia({ media, className = "" }) {
     return (
       <figure className={className}>
         <pre
-          className="overflow-x-auto rounded-xl border border-white/10 bg-[rgb(8_10_20/0.85)] p-4 font-code text-[0.8rem] leading-relaxed text-ink/90"
+          className="overflow-x-auto rounded-xl border border-ink/10 bg-surface p-4 font-code text-xs leading-relaxed text-ink/90"
           tabIndex={0}
           aria-label={media.caption}
         >
@@ -46,7 +46,7 @@ export function StoryMedia({ media, className = "" }) {
         height={media.height}
         loading="lazy"
         decoding="async"
-        className={`${portrait ? "max-h-[30rem] w-auto" : "w-full"} rounded-xl border border-white/10 bg-raised shadow-[0_20px_60px_-30px_rgb(0_0_0/0.8)]`}
+        className={`${portrait ? "max-h-[30rem] w-auto" : "w-full"} rounded-xl border border-ink/10 bg-raised shadow-[0_20px_60px_-30px_rgb(0_0_0/0.8)]`}
       />
       {media.caption && <figcaption className="mt-2 text-sm text-faint">{media.caption}</figcaption>}
     </figure>
@@ -74,7 +74,7 @@ export function Fork({ n, question, options, chose, why, figure }) {
                   <span aria-hidden="true" className={`mt-px font-label font-semibold ${taken ? "text-accent" : "text-faint"}`}>
                     {taken ? "→" : "·"}
                   </span>
-                  <span className={taken ? "font-medium" : "line-through decoration-white/25"}>{o}</span>
+                  <span className={taken ? "font-medium" : "line-through decoration-ink/25"}>{o}</span>
                   <span className="sr-only">{taken ? " (chosen)" : " (not chosen)"}</span>
                 </li>
               );
@@ -112,7 +112,7 @@ export function Pushback({ story, open }) {
       <ol className="grid gap-6 pb-8 md:grid-cols-4 md:gap-0">
         {STEPS.map(([key, label], i) => (
           <li key={key} className="border-l border-rule/70 pl-4 md:pr-5">
-            <p className="num text-xs uppercase tracking-label text-accent">
+            <p className="num text-xs tracking-normal text-accent">
               {i + 1} · {label}
             </p>
             <p className="mt-2 text-sm text-muted">{story[key]}</p>

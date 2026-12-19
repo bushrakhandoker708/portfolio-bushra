@@ -347,7 +347,7 @@ export default function ArchitectureMap({ arch }) {
     <div>
       {flows.length > 0 && (
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-label text-xs font-semibold uppercase tracking-label text-faint">Follow a path</span>
+          <span className="mr-1 font-label text-xs font-semibold tracking-normal text-faint">Follow a path</span>
           {flows.map((f) => (
             <button
               key={f.id}
@@ -409,7 +409,7 @@ export default function ArchitectureMap({ arch }) {
         {activeFlow ? (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
             <div>
-              <p className="font-label text-xs font-semibold uppercase tracking-label text-accent" aria-live="polite">
+              <p className="font-label text-xs font-semibold tracking-normal text-accent" aria-live="polite">
                 {activeFlow.label} · step {flow.step + 1} of {activeFlow.steps.length}: {byId[step.node].label}
               </p>
               <p className="mt-3 max-w-prose text-lg leading-relaxed text-ink/90">{step.text}</p>
@@ -461,7 +461,7 @@ export default function ArchitectureMap({ arch }) {
         ) : current ? (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
             <div>
-              <p className="font-label text-xs font-semibold uppercase tracking-label text-accent" aria-live="polite">
+              <p className="font-label text-xs font-semibold tracking-normal text-accent" aria-live="polite">
                 {layers[layerOf[current.id]].label} · {current.label}
               </p>
               {current.state && <p className="mt-2 text-sm font-medium text-gold">{stateLabel(arch, current.state)}</p>}
@@ -472,7 +472,7 @@ export default function ArchitectureMap({ arch }) {
                     const l = fileLink(repo, commit, f);
                     return (
                       <li key={l.href}>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="font-code text-[0.8rem]">
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="font-code text-xs">
                           {l.label}
                           <span className="sr-only"> (opens in a new tab)</span>
                         </a>
@@ -480,7 +480,7 @@ export default function ArchitectureMap({ arch }) {
                     );
                   })}
                   {current.where?.map((w) => (
-                    <li key={w} className="font-code text-[0.8rem] text-muted">
+                    <li key={w} className="font-code text-xs text-muted">
                       {w}
                     </li>
                   ))}
@@ -503,7 +503,7 @@ export default function ArchitectureMap({ arch }) {
                 ([title, list, end]) =>
                   list.length > 0 && (
                     <div key={title}>
-                      <p className="font-label text-xs font-semibold uppercase tracking-label text-faint">{title}</p>
+                      <p className="font-label text-xs font-semibold tracking-normal text-faint">{title}</p>
                       <ul className="mt-2 space-y-2">
                         {list.map((e) => (
                           <li key={edgeKey(e)}>

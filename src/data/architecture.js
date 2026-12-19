@@ -237,7 +237,7 @@ export const architectures = {
           "lib/bkash/index.ts",
         ],
         detail:
-          "Create the order and a bKash payment, then handle bKash's callback and webhook. When the payment executes successfully, confirm_order_and_reduce_stock reduces stock once for that order, and confirmation emails go to the customer and the admin.",
+          "Create the order and a bKash payment, then handle bKash's callback and webhook. When the payment executes successfully, confirm_order_and_reduce_stock confirms the order without reducing the same stock twice, and confirmation emails go to the customer and the admin.",
       },
       {
         id: "search",
@@ -336,13 +336,13 @@ export const architectures = {
             node: "pay",
             text: "The create route makes the order with create_order_with_stock_check, which locks the product rows while it checks stock.",
           },
-          { node: "db", text: "The order is stored. Stock is not reduced yet: a placed order is not yet a sale." },
+          { node: "db", text: "In the same transaction the order is stored, stock is reduced and the order's inventory_reduced flag is set (migration 043)." },
           { node: "pay", text: "The route asks bKash for a payment, using the access token cached in Redis." },
           { node: "bkash", text: "The customer approves the payment in bKash, and bKash calls back." },
           { node: "pay", text: "The callback executes the payment. Only if bKash reports it completed does the order move on." },
           {
             node: "db",
-            text: "confirm_order_and_reduce_stock reduces the stock once. The order's inventory_reduced flag makes a repeated confirmation do nothing.",
+            text: "confirm_order_and_reduce_stock confirms the order. The inventory_reduced flag is already set, so the same stock is not reduced twice.",
           },
           { node: "pay", text: "Then the emails go out." },
           { node: "resend", text: "The customer gets an order confirmation and the admin a notification." },

@@ -21,7 +21,7 @@ export const VARIANTS = {
 };
 
 const LINE = 1.3; // label line height, in ems
-const CHAR = 0.56; // a generous average glyph width for IBM Plex Sans, in ems
+const CHAR = 0.56; // a generous average glyph width for Manrope, in ems
 const PAD_X = 12; // space inside a box, left and right
 const PAD_Y = 10; // and above and below the text
 export const STATE_SIZE = 9.5; // the small capitals naming a part's state
