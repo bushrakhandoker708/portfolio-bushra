@@ -1,18 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { m, AnimatePresence } from "framer-motion";
-import { profile } from "../data/profile";
+import { Link } from "./transition";
 
-/*
- * Contact without a form or a server: the message goes from the visitor's own
- * mail app straight to Bushra, so nothing is stored or passed through a third
- * party. Topics pre-fill the subject so messages are easy to find and sort.
- */
-export const TOPICS = [
-  { label: "Research", subject: "Research: " },
-  { label: "Postgraduate study", subject: "Postgraduate study: " },
-  { label: "An engineering role", subject: "Engineering role: " },
-  { label: "Just saying hello", subject: "Hello from your portfolio" },
-];
+import { profile } from "../data/profile";
 
 export const mailto = (subject = "") =>
   `mailto:${profile.email}${subject ? `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Hi Bushra,\n\n")}` : ""}`;
@@ -47,7 +36,7 @@ export function CopyEmail({ className = "" }) {
           readOnly
           value={profile.email}
           aria-label="Email address, selected for copying"
-          className="rounded-md border border-white/15 bg-surface px-2 py-1 text-sm text-ink"
+          className="rounded-md border border-ink/15 bg-surface px-2 py-1 text-sm text-ink"
         />
       )}
       <span role="status" className="sr-only">
@@ -57,57 +46,17 @@ export function CopyEmail({ className = "" }) {
   );
 }
 
-/** The home page contact card: the address, a copy button and topic shortcuts. */
+/** Direct contact links without a form or topic picker. */
 export function ContactCard() {
-  const [topic, setTopic] = useState(null);
-  const chosen = TOPICS.find((t) => t.label === topic);
-
   return (
-    <div className="card relative overflow-hidden p-8 sm:p-10">
-      <span aria-hidden="true" className="bubble absolute -right-10 -top-10 hidden h-40 w-40 opacity-80 sm:block" />
-      <p className="poetic text-2xl">Every algorithm starts with a question.</p>
-      <p className="prose-body mt-4">
-        If you would like to talk about research, postgraduate study or something you are building, I would love to hear from you. Email is
-        the best way to reach me. My code is on{" "}
-        <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
-          GitHub<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
-        </a>
-        .
-      </p>
-
-      <p className="mt-8 font-label text-xs font-semibold uppercase tracking-label text-accent" id="topic-label">
-        What would you like to talk about?
-      </p>
-      <div role="group" aria-labelledby="topic-label" className="mt-3 flex flex-wrap gap-2">
-        {TOPICS.map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            aria-pressed={topic === t.label}
-            onClick={() => setTopic((cur) => (cur === t.label ? null : t.label))}
-            className={`btn min-h-[38px] px-4 py-1 text-sm ${topic === t.label ? "btn-primary" : "btn-quiet"}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <a href={mailto(chosen?.subject ?? "Hello from your portfolio")} className="btn btn-primary">
-          Write to me
-          <AnimatePresence mode="wait" initial={false}>
-            {chosen && (
-              <m.span key={chosen.label} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="font-normal">
-                about {chosen.label.toLowerCase()}
-              </m.span>
-            )}
-          </AnimatePresence>
-        </a>
+    <div className="max-w-3xl">
+      <p className="text-muted">I welcome conversations about postgraduate study, research and software roles. You can reach me by email or explore my work on GitHub.</p>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <Link to="/contact" className="btn btn-primary">Send a message</Link>
+        <a href={mailto()}>{profile.email}</a>
         <CopyEmail />
+        <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span></a>
       </div>
-      <p className="mt-4 text-sm text-faint">
-        Opens your own mail app, addressed to <span className="text-muted">{profile.email}</span>. Nothing is sent through this website.
-      </p>
     </div>
   );
 }
