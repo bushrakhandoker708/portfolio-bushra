@@ -6,7 +6,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/my-works", "destination": "/projects", "permanent": true },
-    { "source": "/my-story", "destination": "/about", "permanent": true }
+    { "source": "/my-story", "destination": "/about", "permanent": true },
+    { "source": "/ml-lab", "destination": "/projects", "permanent": true },
+    { "source": "/ml-lab/wine-quality", "destination": "/projects/wine-quality", "permanent": true }
   ],
   "headers": [
     {

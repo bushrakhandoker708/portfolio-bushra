@@ -6,6 +6,7 @@ import App from "./App";
 
 export { pages, NOT_FOUND, redirects } from "./data/pages";
 export { SITE_URL, LAST_UPDATED } from "./data/site";
+export { worlds, worldOf } from "./data/worlds";
 
 /** Render a route to HTML, waiting for lazy routes so the output is complete. */
 export function render(url) {

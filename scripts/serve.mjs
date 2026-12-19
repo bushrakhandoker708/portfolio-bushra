@@ -7,6 +7,10 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import contact from "../server/contact.js";
+import { loadMailEnv } from "./load-mail-env.mjs";
+
+loadMailEnv();
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -17,6 +21,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".pdf": "application/pdf",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".png": "image/png",
@@ -25,6 +30,8 @@ const TYPES = {
   ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
   ".json": "application/json",
+  ".mp4": "video/mp4",
+  ".vtt": "text/vtt; charset=utf-8",
 };
 
 // Compressed bodies are cached in memory, keyed by modification time so a
@@ -53,6 +60,7 @@ async function resolveFile(pathname) {
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   let { pathname } = url;
+  if (pathname === "/api/contact") return contact(req, res);
 
   const redirect = redirects.find((r) => r.source === pathname);
   if (redirect) {
@@ -80,6 +88,16 @@ createServer(async (req, res) => {
   // Hashed assets are immutable; everything else revalidates (Vercel's default for pages),
   // so a rebuild is never hidden behind a stale cached page.
   headers["Cache-Control"] = target.includes(`${join("dist", "assets")}`) ? "public, max-age=31536000, immutable" : "public, max-age=0, must-revalidate";
+  // Video is asked for in pieces, so that it can be played from the middle.
+  if (type === "video/mp4") {
+    headers["Accept-Ranges"] = "bytes";
+    const part = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    if (part && (part[1] || part[2])) {
+      const last = body.length - 1; const from = part[1] ? Number(part[1]) : Math.max(0, body.length - Number(part[2])); const to = part[1] && part[2] ? Math.min(last, Number(part[2])) : last;
+      if (from > to) { res.writeHead(416, { "Content-Range": `bytes */${body.length}` }); return res.end(); }
+      headers["Content-Range"] = `bytes ${from}-${to}/${body.length}`; res.writeHead(206, headers); return res.end(body.subarray(from, to + 1));
+    }
+  }
   res.writeHead(status, headers);
   res.end(body);
 }).listen(port, () => console.log(`serving dist on http://localhost:${port}`));

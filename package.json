@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/github-sync.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "node scripts/serve.mjs",
     "lint": "eslint .",
     "test": "vitest run",
@@ -18,10 +18,9 @@
     "sync:github": "node scripts/github-sync.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/playfair-display": "^5.3.0",
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/ibm-plex-sans": "^5.1.1",
-    "@fontsource/jura": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/bellefair": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@react-three/cannon": "^6.6.0",
     "@react-three/fiber": "^8.17.14",
     "framer-motion": "^11.18.2",
@@ -33,6 +32,10 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@eslint/js": "^9.17.0",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.49.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
@@ -42,7 +45,9 @@
     "eslint-plugin-react": "^7.37.2",
     "eslint-plugin-react-hooks": "^5.0.0",
     "globals": "^15.14.0",
+    "gsap": "^3.15.1",
     "jsdom": "^27.0.0",
+    "meshoptimizer": "^1.3.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "vite": "^6.3.5",
