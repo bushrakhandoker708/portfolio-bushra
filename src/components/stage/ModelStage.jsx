@@ -10,7 +10,7 @@ const calmQuery = "(prefers-reduced-motion: reduce)";
  * scroll) and is thrown away again once the reader is far from it, so a page
  * never holds several WebGL contexts. `state` drives the moving parts.
  */
-export default function ModelStage({ name, label, state, onPick, className = "", priority = false, shared = false, still = false, cover = false }) {
+export default function ModelStage({ name, label, state, onPick, className = "", priority = false, shared = false, still = false, cover = false, eager = false, files: given }) {
   const box = useRef(null);
   const canvas = useRef(null);
   const stage = useRef(null);
@@ -21,10 +21,10 @@ export default function ModelStage({ name, label, state, onPick, className = "",
   const [awake, setAwake] = useState(false);
   const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
-  const files = modelOf(name);
+  const files = given ?? modelOf(name);
 
   useEffect(() => {
-    if (still || !("WebGL2RenderingContext" in window)) return undefined;
+    if (still || !("WebGL2RenderingContext" in window)) { setNear(false); return undefined; }
     const close = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "60% 0px" });
     const view = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
     close.observe(box.current);
@@ -32,10 +32,10 @@ export default function ModelStage({ name, label, state, onPick, className = "",
     const EVENTS = ["pointerdown", "touchstart", "scroll", "wheel", "keydown"];
     const wake = () => { setAwake(true); EVENTS.forEach((e) => window.removeEventListener(e, wake)); };
     const phone = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
-    if (phone) EVENTS.forEach((e) => window.addEventListener(e, wake, { passive: true }));
+    if (phone && !eager) EVENTS.forEach((e) => window.addEventListener(e, wake, { passive: true }));
     else setAwake(true);
     return () => { close.disconnect(); view.disconnect(); EVENTS.forEach((e) => window.removeEventListener(e, wake)); };
-  }, [still]);
+  }, [still, eager]);
 
   useEffect(() => {
     if (!near || !awake || failed) return undefined;
@@ -45,7 +45,7 @@ export default function ModelStage({ name, label, state, onPick, className = "",
       try {
         // Nothing heavy while one page is still turning into the next.
         while (!gone && movingBetweenPages()) await new Promise((r) => window.setTimeout(r, 80));
-        const { createStage } = name === "runtime" ? await import("./runtime") : await import("./engine");
+        const { createStage } = name === "runtime" ? await import("./runtime") : name === "credential" ? await import("./credential") : await import("./engine");
         if (gone) return;
         const el = document.createElement("canvas");
         canvas.current.append(el);

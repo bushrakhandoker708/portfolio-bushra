@@ -1,6 +1,7 @@
 import { Link } from "../components/transition";
 import { profile, interests } from "../data/profile";
 import { education } from "../data/education";
+import { credentials, issuedOn } from "../data/credentials";
 import { relevia } from "../data/research";
 import { projects } from "../data/projects";
 import { capabilities } from "../data/skills";
@@ -49,6 +50,18 @@ export default function Cv() {
               <p className="mt-1 text-muted">{e.institution}{e.detail ? ` · ${e.detail}` : ""}</p>
               <p className="mt-1 text-sm text-faint">{e.period || "Completed"}</p>
               {e.modules && <p className="mt-2 text-sm text-muted">{e.modulesNote} {e.modules.join("; ")}.</p>}
+            </li>
+          ))}
+        </ul>
+      </CvSection>
+
+      <CvSection title="Credentials">
+        <ul className="space-y-5">
+          {credentials.map((c) => (
+            <li key={c.id}>
+              <p className="font-medium text-ink"><a href={c.view} className="text-ink">{c.title}</a></p>
+              <p className="mt-1 text-muted">{c.provider} · {c.issuer}</p>
+              <p className="mt-1 text-sm text-faint">Achievement badge, {issuedOn(c, undefined)} · {c.duration}</p>
             </li>
           ))}
         </ul>

@@ -322,6 +322,36 @@ test("the WayLetter buttons stay clear of the phone on upright screens", async (
   }
 });
 
+test("the credential can be inspected, verified and downloaded", async ({ page, request }) => {
+  await page.goto("/overview#inria-scikit-learn");
+  const badge = page.locator("#inria-scikit-learn");
+  await expect(badge.getByRole("link", { name: "Verify authenticity" })).toHaveAttribute("href", /^https:\/\/openbadgefactory\.com\/validator\?id=/);
+  await expect(badge.getByRole("link", { name: "View credential" })).toHaveAttribute("href", /^https:\/\/openbadgefactory\.com\/obv3\/credentials\//);
+  const pdf = await request.get(await badge.getByRole("link", { name: "Download PDF" }).getAttribute("href"));
+  expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
+  const opener = badge.getByRole("button", { name: "Look closer" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const view = page.getByRole("dialog", { name: /scikit-learn/ });
+  await expect(view).toBeVisible();
+  await view.getByRole("button", { name: "Turn right" }).click();
+  expect((await new AxeBuilder({ page }).include("dialog").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
+  expect(await page.locator("canvas").count()).toBeLessThan(2); // one WebGL context at a time
+  await page.keyboard.press("Escape");
+  await expect(view).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await badge.getByText("What the course covers").click();
+  await badge.getByRole("button", { name: "Cross-validation" }).click();
+  await expect(badge).toContainText("Nested cross-validation");
+});
+
+test("the journey shows the badge with a way to verify it", async ({ page }) => {
+  await page.goto("/journey");
+  await page.getByRole("button", { name: /Inria badge/ }).press("Enter");
+  await expect(page.locator(".journey__detail")).toContainText("19 December 2026");
+  await expect(page.locator(".journey__detail").getByRole("link", { name: "Verify authenticity" })).toBeVisible();
+});
+
 test("the CV is a PDF at a stable address", async ({ request }) => {
   const res = await request.get("/cv/Bushra-Khandoker-CV.pdf");
   expect(res.status()).toBe(200);

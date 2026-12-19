@@ -1,6 +1,6 @@
 /*
  * The journey map. Every item is already stated elsewhere on the site
- * (achievements, education, projects, archive). Links mean a shared theme, not
+ * (achievements, education, projects, archive, credentials). Links mean a shared theme, not
  * that one thing caused another.
  */
 export const strands = [
@@ -20,10 +20,11 @@ export const stops = [
   { id: "study", strand: "computing", col: 5, when: "2025", label: "StudyBuddy", text: "Study tools with a grapher for functions and surfaces: mathematics I could turn around on a screen.", to: "/projects/studybuddy" },
   { id: "swansea", strand: "computing", col: 6, when: "2026", label: "Swansea University", text: "Final year of Computer Science with Cyber Security and Artificial Intelligence. Wine classification, diffusion denoising and the HEXALOCK team project.", to: "/research" },
   { id: "site", strand: "making", col: 6, when: "2026", label: "The bubble universe", text: "The scene on the homepage: physics, light and colour in one small world.", to: "/" },
-  { id: "relevia", strand: "computing", col: 7, when: "Now", label: "Relevia", text: "An app with a small language model in the browser, and the questions it raised about prompts, safety rules and speed.", to: "/research/relevia" },
+  { id: "relevia", strand: "computing", col: 7, when: "Since November 2026", mapWhen: "Since Nov 2026", label: "Relevia", text: "An app with a small language model in the browser, and the questions it raised about prompts, safety rules and speed.", to: "/research/relevia" },
+  { id: "badge", strand: "computing", col: 8, when: "19 December 2026", mapWhen: "Dec 2026", label: "Machine Learning Achievement, Inria", short: "Inria badge", text: "Earned an assessed Open Badge in Machine Learning in Python with scikit-learn through FUN MOOC, completing approximately 36 hours of training in predictive modelling and model evaluation.", to: "/overview#inria-scikit-learn", credential: "inria-scikit-learn" },
 ];
 export const links = [
   ["bdmo", "physics"], ["physics", "iymc"], ["iymc", "study"], ["gusto", "study"], ["study", "swansea"],
-  ["swansea", "relevia"], ["study", "site"], ["paint", "blender"], ["blender", "models"], ["models", "site"],
+  ["swansea", "relevia"], ["relevia", "badge"], ["study", "site"], ["paint", "blender"], ["blender", "models"], ["models", "site"],
 ];
 export const hope = { when: "Next", label: "A master’s in machine learning", text: "Planned. I want to study experimental design, uncertainty and efficient inference." };

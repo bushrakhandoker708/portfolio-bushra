@@ -114,7 +114,7 @@
 .protocols__key i { width: 1rem; height: 1rem; }
 
 /* ---- Journey ---- */
-.journey svg { width: 100%; min-width: 66rem; height: auto; }
+.journey svg { width: 100%; min-width: 74rem; height: auto; }
 .journey g { cursor: pointer; outline: none; }
 .journey__strand { fill: rgb(var(--accent)); font-size: 15px; }
 .journey__link { fill: none; stroke: rgb(var(--ink) / 0.28); stroke-width: 1.5; transition: stroke 300ms; }

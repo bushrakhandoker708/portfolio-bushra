@@ -40,8 +40,8 @@ describe("removed content stays removed", () => {
     expect(hits).toEqual([]);
   });
 
-  it("ships only the approved academic CV document", () => {
+  it("ships only the approved academic CV and credential documents", () => {
     const shipped = [...walk(join(root, "public"), [".pdf", ".docx"]), ...walk(join(root, "dist"), [".pdf", ".docx"])];
-    expect(shipped.filter(p => !["public","dist"].some(folder => p === join(root,folder,"cv","Bushra-Khandoker-CV.pdf")))).toEqual([]);
+    expect(shipped.filter(p => !["public","dist"].some(folder => p === join(root,folder,"cv","Bushra-Khandoker-CV.pdf") || p === join(root,folder,"credentials","Bushra-Khandoker-Inria-scikit-learn-badge.pdf")))).toEqual([]);
   });
 });

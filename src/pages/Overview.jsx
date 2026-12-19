@@ -5,6 +5,8 @@ import { projects, coursework } from "../data/projects";
 import { capabilities } from "../data/skills";
 import { achievements, experience } from "../data/achievements";
 import { relevia } from "../data/research";
+import { credentials } from "../data/credentials";
+import Credential from "../components/credentials/Credential";
 import { SITE_URL, LAST_UPDATED } from "../data/site";
 
 const SELECTED = ["International Youth Math Challenge", "Bangladesh Physics Olympiad", "Higher Secondary Certificate (Science)", "Bangladesh Mathematical Olympiad"];
@@ -76,6 +78,11 @@ export default function Overview() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section id="credentials">
+          <h2>Credentials &amp; Professional Development</h2>
+          <div>{credentials.map((c) => <Credential key={c.id} of={c} />)}</div>
         </section>
 
         <section>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "../components/transition";
+import { credentialOf } from "../data/credentials";
 import { hope, links, stops, strands } from "../data/journey";
 import { PageHeader, Section } from "../components/ui";
 
@@ -19,6 +20,11 @@ const route = ([a, b]) => {
   return y1 === y2 ? `M${x1} ${y1}H${x2}` : `M${x1} ${y1}H${x2 - 12}V${y2}H${x2}`;
 };
 
+function Milestone({ id }) {
+  const c = credentialOf(id);
+  return <div className="milestone"><img src={c.artSm} alt={c.alt} className="badge-chip" width="320" height="320" loading="lazy" /><a className="btn btn-quiet" href={c.verify}>Verify authenticity</a></div>;
+}
+
 export default function Journey() {
   const [at, setAt] = useState("relevia");
   const stop = byId[at];
@@ -30,7 +36,7 @@ export default function Journey() {
       </PageHeader>
       <section aria-label="Journey map" className="wrap journey">
         <div className="journey__scroll" tabIndex={0} role="region" aria-label="Map, scrolls sideways on small screens">
-          <svg viewBox="0 0 1220 460">
+          <svg viewBox="0 0 1372 460">
             {strands.map((s, i) => <text key={s.id} x="14" y={52 + i * ROW} className="journey__strand" data-accent={s.accent}>{s.label}</text>)}
             {links.map((l) => <path key={l.join()} d={route(l)} className="journey__link" data-on={l.includes(at)} />)}
             {stops.map((s) => (
@@ -40,7 +46,7 @@ export default function Journey() {
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAt(s.id); } }}
               >
                 <rect x={X(s)} y={Y(s)} width={BW} height={BH} rx="5" />
-                <foreignObject x={X(s)} y={Y(s)} width={BW} height={BH}><div className="journey__box"><small>{s.when}</small> {s.label}</div></foreignObject>
+                <foreignObject x={X(s)} y={Y(s)} width={BW} height={BH}><div className="journey__box">{s.credential && <img src={credentialOf(s.credential).artSm} alt="" className="badge-chip" width="320" height="320" />}<small>{s.mapWhen ?? s.when}</small> <span>{s.short ?? s.label}</span></div></foreignObject>
               </g>
             ))}
           </svg>
@@ -49,13 +55,14 @@ export default function Journey() {
           <p className="num">{stop.when}</p>
           <h2>{stop.label}</h2>
           <p>{stop.text}</p>
+          {stop.credential && <Milestone id={stop.credential} />}
           <Link to={stop.to} className="arrow-link">See {stop.label}</Link>
         </div>
         <p className="note">Lines join things that share a theme. They do not claim that one led to the other.</p>
       </section>
       <Section id="written" title="In order" accent="lavender">
         <ol className="path">
-          {stops.map((s) => <li key={s.id}><p className="num">{s.when}</p><div><h3><Link to={s.to} className="text-ink">{s.label}</Link></h3><p>{s.text}</p></div></li>)}
+          {stops.map((s) => <li key={s.id}><p className="num">{s.when}</p><div><h3><Link to={s.to} className="text-ink">{s.label}</Link></h3><p>{s.text}</p>{s.credential && <Milestone id={s.credential} />}</div></li>)}
           <li data-now><p className="num">{hope.when}</p><div><h3>{hope.label}</h3><p>{hope.text}</p></div></li>
         </ol>
         <p className="mt-8 flex flex-wrap gap-x-8"><Link to="/about" className="arrow-link">More about me</Link><Link to="/cv">Full CV</Link></p>
