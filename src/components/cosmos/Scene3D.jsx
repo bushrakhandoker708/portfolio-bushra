@@ -170,7 +170,7 @@ export default function Scene3D({ shape, label, hint, className = "", poster, pa
       {(hint || info || controls.length > 0) && (
         <figcaption className="mx-auto mt-2 max-w-xl px-1">
           {info && (
-            <p className="text-center text-sm text-ink/90" aria-live="polite">
+            <p className="text-sm text-ink/90" aria-live="polite">
               {info}
             </p>
           )}
@@ -187,7 +187,7 @@ export default function Scene3D({ shape, label, hint, className = "", poster, pa
               ))}
             </div>
           )}
-          {hint && <p className="mt-3 text-center font-sub text-sm italic text-champagne/75">{hint}</p>}
+          {hint && <p className="note mt-3">{hint}</p>}
         </figcaption>
       )}
     </figure>

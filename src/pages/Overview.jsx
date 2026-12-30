@@ -15,7 +15,7 @@ const SELECTED = ["International Youth Math Challenge", "Bangladesh Physics Olym
 export default function Overview() {
   return (
     <div className="paper">
-      <article className="paper__sheet">
+      <article className="wrap paper__sheet">
         <header>
           <div>
             <h1>{profile.name}</h1>
@@ -88,6 +88,10 @@ export default function Overview() {
         <section>
           <h2>Projects</h2>
           <ul className="paper__two">
+            <li>
+              <h3><Link to="/projects/phycode">PhyCode</Link></h3>
+              <p>Interactive computational physics with a small multilingual classifier. Solo project, built with AI coding assistance and submitted to ForgeHacks, December 2026. Python, scikit-learn, TypeScript, Three.js.</p>
+            </li>
             {projects.map((p) => (
               <li key={p.slug}>
                 <h3><Link to={`/projects/${p.slug}`}>{p.title}</Link></h3>

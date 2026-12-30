@@ -237,14 +237,6 @@ export const coursework = [
 ];
 export const otherProjects = [
   {
-    title: "PhyCode",
-    repo: "PhyCode",
-    year: "2025",
-    summary: "A programming-practice application with physics-themed problems, a code editor and submissions sent through a Judge0 API route.",
-    tech: ["Next.js", "TypeScript", "Judge0", "Firebase Auth"],
-    links: [{ label: "Repository", href: repoTree("PhyCode", "", "master") }],
-  },
-  {
     title: "Periodic table visualiser",
     repo: "periodic_table_visualizer",
     year: "2024–25",

@@ -11,7 +11,7 @@ import { SITE_URL } from "../data/site";
 
 function CvSection({ title, children }) {
   return (
-    <section className="grid gap-3 border-t border-rule py-6 md:grid-cols-[11rem_1fr] md:gap-7">
+    <section className="cv__part grid gap-3 border-t border-rule py-6 md:grid-cols-[11rem_1fr] md:gap-7">
       <h2 className="font-body text-base font-semibold text-ink md:pt-1">{title}</h2>
       <div>{children}</div>
     </section>
@@ -20,16 +20,18 @@ function CvSection({ title, children }) {
 
 export default function Cv() {
   return (
-    <div className="wrap max-w-5xl pb-10 pt-12 sm:pt-16">
+    <div className="wrap cv pb-10 pt-12 sm:pt-16">
       <header className="mb-8">
-        <h1 className="text-4xl font-medium">{profile.name}</h1>
-        <p className="mt-2 text-muted">{profile.role}, {profile.affiliation} · {profile.location}</p>
-        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          <a href={profile.links.github}>GitHub</a>
-          <a href={SITE_URL}>Portfolio</a>
-        </p>
-        <div className="no-print mt-5">
+        <div>
+          <h1 className="text-4xl font-medium">{profile.name}</h1>
+          <p className="mt-2 text-muted">{profile.role}, {profile.affiliation} · {profile.location}</p>
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a href={profile.links.github}>GitHub</a>
+            <a href={SITE_URL}>Portfolio</a>
+          </p>
+        </div>
+        <div className="no-print mt-5 lg:mt-0">
           {profile.links.cvPdf ? (
             <a href={profile.links.cvPdf} className="btn btn-primary" download>Download PDF</a>
           ) : (

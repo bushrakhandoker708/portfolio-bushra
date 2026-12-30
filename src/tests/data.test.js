@@ -12,7 +12,9 @@ describe("route metadata", () => {
   it("every page has a title and a description of sensible length", () => {
     for (const [path, m] of entries) {
       expect(m.title, path).toBeTruthy();
-      expect(m.title.length, path).toBeLessThanOrEqual(80);
+      // Bushra chose this one title in full, longer than the rest.
+      if (path === "/projects/phycode") expect(m.title).toBe("PhyCode — Machine Learning, Computational Physics and Interactive Algorithms | Bushra Khandoker");
+      else expect(m.title.length, path).toBeLessThanOrEqual(80);
       expect(m.description.length, path).toBeGreaterThan(50);
       expect(m.description.length, path).toBeLessThanOrEqual(260);
     }

@@ -5,7 +5,8 @@ import wine from "./lab/experiments/wine-quality";
 /*
  * The same ten questions answered for every study, in the same order, so one can be
  * read against another. `number` is the result that decides the study; a study without
- * results has none. Nothing is stated here that is not in the study itself.
+ * results has none, and `brief` says what the number is where it stands alone.
+ * Nothing is stated here that is not in the study itself.
  */
 export const FIELDS = [
   ["question", "Question"], ["why", "Why it matters"], ["setup", "Setup"], ["method", "Method"], ["baseline", "Compared with"],
@@ -15,7 +16,7 @@ export const FIELDS = [
 export const records = {
   relevia: {
     to: "/research/relevia", title: "Relevia", kind: `Independent project, ${relevia.period}`, state: "In progress",
-    number: "+0.125", unit: "points of relevance, out of 5",
+    number: "+0.125", unit: "points of relevance, out of 5", brief: "points of relevance out of 5, and the interval includes zero",
     result: "The 95% interval runs from −0.875 to +1.125. It includes zero, so the pilot cannot say which prompt is better.",
     also: "A separate, larger run left 30 of 60 replies cut off with the minimal prompt and 1 of 60 with the developed one. Those replies have not been rated for quality.",
     question: "Does a developed prompt make a small model’s replies more relevant than a minimal one?",
@@ -31,7 +32,7 @@ export const records = {
   },
   diffusion: {
     to: "/research/diffusion", title: "Diffusion and attention", kind: "PyTorch coursework, December 2026", state: "Complete as coursework",
-    number: "+2.99%", unit: "error on the pen strokes under heavy noise", worse: true,
+    number: "+2.99%", unit: "error on the pen strokes under heavy noise", brief: "error on the pen strokes under heavy noise, although the average fell", worse: true,
     result: "Adding a Transformer lowered the overall error by 1.64% at step 175 and raised SSIM. The gain was in the empty background; the strokes got worse.",
     also: "At step 100 the strokes improved as well, by 0.84%. At step 25 they were 0.31% worse.",
     question: "Does attention preserve handwritten strokes?",
@@ -47,7 +48,7 @@ export const records = {
   },
   wine: {
     to: "/projects/wine-quality", title: "Three classifiers", kind: "scikit-learn coursework, autumn 2026", state: "Complete as coursework",
-    number: "58.02%", unit: "of the poor wines found", worse: true,
+    number: "58.02%", unit: "of the poor wines found", brief: "of the poor wines found, with 77.46% accuracy", worse: true,
     result: "The best model was right 77.46% of the time, and still missed 170 of the 405 poor wines.",
     question: "What does overall accuracy hide?",
     why: "Two in three wines are good. A rule that calls every wine good is 65.94% accurate and finds nothing.",
@@ -62,6 +63,7 @@ export const records = {
   },
   brfss: {
     to: "/research/brfss", title: "BRFSS", kind: "Literature review and study design", state: "No results yet",
+    brief: "Literature review and study design. No model has been trained.",
     result: "No model has been trained. The review comes first, then a fixed protocol.",
     question: "When can two health prediction scores be compared?",
     why: "Papers on the same public survey set their scores side by side, although the year, outcome and test set often differ.",

@@ -19,6 +19,7 @@ const AT = {
   "/research/relevia": "indigo",
   "/research/diffusion": "graphite",
   "/projects/wayletter": "parchment",
+  "/projects/phycode": "night",
   "/research/brfss": "graphite",
   "/thinking": "graphite",
   "/projects/wine-quality": "graphite",

@@ -16,14 +16,14 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
  * Going in is one number, `dive.k`, from 0 (outside) to 1 (inside). Everything that changes
  * on the way is worked out from it, so a visitor can turn round at any moment.
  */
-export async function createPage({ ids, options, look, build, view, panels = {}, clip = 2.15 }) {
+export async function createPage({ ids, options, look, build, view, panels = {}, facts, about = {}, clip = 2.15 }) {
   const root = document.documentElement;
   const canvas = $("#universe"); const gates = $("#gates"); const panel = $("#inside"); const work = $("[data-work]", panel);
   const still = calm();
   root.dataset.motion = still ? "still" : "live";
   for (const id of ids) {
     const w = spec(id); const a = document.createElement("a");
-    a.href = w.to; a.dataset.id = id; a.draggable = false; a.innerHTML = `<span>${w.name}</span>`; // the name shows when the bubble is pointed at
+    a.href = w.to; a.dataset.id = id; a.draggable = false; a.innerHTML = `<span>${w.name}<small>${about[id]?.field ?? w.line}</small>${about[id] ? `<em>${about[id].asks}</em><b aria-hidden="true">Step inside</b>` : ""}</span>`; // the name shows when the bubble is pointed at
     gates.append(a);
   }
   if (!canvas || !("WebGL2RenderingContext" in window)) { root.dataset.live = "no"; return null; }
@@ -36,9 +36,10 @@ export async function createPage({ ids, options, look, build, view, panels = {},
   const dive = { k: 0, id: null, going: 0 };
   const page = { u, small, still, dive, base: { eye: new Vector3(), aim: new Vector3() }, near: { on: 0, at: new Vector3(), reach: 1 }, canvas: null };
   u.resize();
+  let warmed = null; page.prepare = () => { warmed ??= u.warm(); };
   await build(page);
   // Shaders are translated beside the page, not in front of it.
-  await u.warm();
+  await (warmed ?? u.warm());
   const frames = () => { u.settle(); follow(); };
   page.frames = frames;
 
@@ -59,17 +60,17 @@ export async function createPage({ ids, options, look, build, view, panels = {},
       anchor.copy(b.home).add(b.offset);
       front.copy(page.from).sub(anchor).normalize(); side.set(front.z, 0, -front.x).normalize();
       eye.copy(anchor).addScaledVector(front, (b.r * 1.06) / half); aim.copy(anchor);
-      if (tall) { const drop = b.r * 0.92; eye.y -= drop; aim.y -= drop; } else { const over = b.r * Math.min(0.66, 0.4 * u.camera.aspect); eye.addScaledVector(side, -over); aim.addScaledVector(side, -over); }
+      if (tall) { const drop = b.r * 0.92; eye.y -= drop; aim.y -= drop; } else { const over = b.r * Math.min(0.8, 0.45 * u.camera.aspect); eye.addScaledVector(side, over); aim.addScaledVector(side, over); } // the world to the left, its words to the right
       // The world turns towards this place, never towards the close-up below. Otherwise each would chase the other, and the picture would shake.
       b.watch = (b.stood ??= new Vector3()).copy(u.camera.position).lerp(eye, k);
       // Looking closely at one thing inside.
-      const n = page.near; if (n.on > 0.001 && b.world) { spot.copy(n.at).applyMatrix4(b.world.group.matrixWorld).sub(anchor).multiplyScalar(n.on); aim.add(spot); eye.add(spot); eye.lerp(aim, (1 - n.reach) * n.on); const back_ = b.r * n.on * (1 - n.reach); if (tall) { eye.y += back_ * 0.78; aim.y += back_ * 0.78; } else { const o = back_ * Math.min(0.66, 0.4 * u.camera.aspect); eye.addScaledVector(side, o); aim.addScaledVector(side, o); } }
+      const n = page.near; if (n.on > 0.001 && b.world) { spot.copy(n.at).applyMatrix4(b.world.group.matrixWorld).sub(anchor).multiplyScalar(n.on); aim.add(spot); eye.add(spot); eye.lerp(aim, (1 - n.reach) * n.on); const back_ = b.r * n.on * (1 - n.reach); if (tall) { eye.y += back_ * 0.78; aim.y += back_ * 0.78; } else { const o = back_ * Math.min(0.8, 0.45 * u.camera.aspect); eye.addScaledVector(side, -o); aim.addScaledVector(side, -o); } }
       u.camera.position.lerp(eye, k); aimNow.lerp(aim, smooth(0, 0.8, k));
       // A slight curve on the way, so that the glass turns in the light as it comes closer.
       const curve = Math.sin(Math.PI * k) * b.r * 0.5; u.camera.position.addScaledVector(side, curve); u.camera.position.y += curve * 0.35;
     }
     const sway = (page.sway ?? 1) * (1 - 0.7 * k);
-    u.camera.position.x += u.pointer.sx * 0.22 * sway; u.camera.position.y += u.pointer.sy * 0.14 * sway;
+    u.camera.position.x += u.pointer.sx * 0.15 * sway; u.camera.position.y += u.pointer.sy * 0.1 * sway;
     u.camera.lookAt(aimNow);
     // Turning a world by hand: it carries on for a moment, then rests.
     for (const o of u.bubbles) { if (!o.id) continue; const t = o.turn ??= { v: 0, w: 0 }; if (!page.holding) { o.spin += t.v * dt; o.tilt += t.w * dt; t.v *= Math.exp(-3 * dt); t.w *= Math.exp(-3 * dt); } if (o.closed < 0.02 || dive.id !== o.id) { o.spin *= Math.exp(-4 * dt); o.tilt *= Math.exp(-4 * dt); } else if (page.lean && !page.holding) { const f = 1 - Math.exp(-4 * dt); o.tilt += (page.lean.tilt - o.tilt) * f; o.spin += (page.lean.spin - o.spin) * f; if (Math.abs(page.lean.tilt - o.tilt) + Math.abs(page.lean.spin - o.spin) < 0.004) page.lean = null; } else { const q = room(o); const f = 1 - Math.exp(-5 * dt); o.tilt += (Math.max(q[0], Math.min(q[1], o.tilt)) - o.tilt) * f; o.spin += (Math.max(q[2], Math.min(q[3], o.spin)) - o.spin) * f; } }
@@ -83,7 +84,7 @@ export async function createPage({ ids, options, look, build, view, panels = {},
       const b = u.byId[a.dataset.id]; const p = u.where(b);
       const on = p.front && p.x + p.r > 0 && p.x - p.r < u.size.w && p.y + p.r > 0 && p.y - p.r < u.size.h && b.fade > 0.4 && p.deep < (page.seeTo ?? 60) && !dive.id;
       a.style.visibility = on ? "" : "hidden";
-      if (on) { a.style.transform = `translate(${(p.x - p.r).toFixed(1)}px, ${(p.y - p.r).toFixed(1)}px)`; a.style.width = a.style.height = `${(p.r * 2).toFixed(1)}px`; const t = a.lastElementChild; if (t) { a.half ||= t.offsetWidth / 2 + 8; const w = window.innerWidth; t.style.marginLeft = p.x < -p.r || p.x > w + p.r ? "" : `${(Math.max(a.half - p.x, 0) - Math.max(p.x + a.half - w, 0)).toFixed(1)}px`; } } // the name stays in the window
+      if (on) { a.style.transform = `translate(${(p.x - p.r).toFixed(1)}px, ${(p.y - p.r).toFixed(1)}px)`; a.style.width = a.style.height = `${(p.r * 2).toFixed(1)}px`; const t = a.lastElementChild; a.toggleAttribute("data-up", p.y + p.r > u.size.h - 110); const beside = !u.coarse && p.x - p.r > (b.depth ? Math.max(860, u.size.w * 0.64) : 280); a.toggleAttribute("data-beside", beside); if (beside) t.style.marginLeft = ""; else if (t) { a.half ||= t.offsetWidth / 2 + 8; const w = window.innerWidth; t.style.marginLeft = p.x < -p.r || p.x > w + p.r ? "" : `${(Math.max(a.half - p.x, 0) - Math.max(p.x + a.half - w, 0)).toFixed(1)}px`; } } // the name stays in the window
     }
   }
 
@@ -100,7 +101,7 @@ export async function createPage({ ids, options, look, build, view, panels = {},
   const kit = (world) => ({ el: work, world, page, u, still, changed: () => { if (still) frames(); }, look: turnTo, side: $("[data-after]", panel) });
   function fill(id) {
     const w = spec(id); const b = u.byId[id];
-    $("h2", panel).textContent = w.name; $("[data-line]", panel).textContent = w.line; $("[data-truth]", panel).textContent = w.truth; { const i = ids.indexOf(id); const n = spec(ids[(i + 1) % ids.length]); $("[data-count]", panel).textContent = `World ${i + 1} of ${ids.length}`; $("[data-how]", panel).textContent = w.how ?? ""; const go = $("[data-next]", panel); go.dataset.enter = n.id; go.href = `#${n.id}`; go.textContent = `Next: ${n.name}`; } $("[data-go]", panel).href = w.to; $("[data-go]", panel).textContent = w.read;
+    $("h2", panel).textContent = w.name; $("[data-field]", panel).textContent = about[id]?.field ?? ""; $("[data-line]", panel).textContent = about[id]?.asks ?? w.line; $("[data-facts]", panel).hidden = false; $("[data-facts]", panel).replaceChildren(...(facts?.(id, w) ?? []).filter(Boolean)); $("[data-truth]", panel).textContent = w.truth; { const i = ids.indexOf(id); const n = spec(ids[(i + 1) % ids.length]); $("[data-count]", panel).textContent = `World ${i + 1} of ${ids.length}`; $("[data-how]", panel).textContent = w.how ?? ""; const go = $("[data-next]", panel); go.dataset.enter = n.id; go.href = `#${n.id}`; go.textContent = `Next: ${n.name}`; }
     const more = $("[data-deeper]", panel); more.hidden = !w.deeper; if (w.deeper) more.textContent = w.deeper.label;
     work.replaceChildren(); work.hidden = false; $("[data-wait]", panel).hidden = Boolean(b.world); panel.scrollTop = 0;
     load(id).then((bubble) => {
@@ -175,7 +176,7 @@ export async function createPage({ ids, options, look, build, view, panels = {},
     if (page.busy || !b.world) return; page.busy = true;
     const on = !page.deep;
     b.first ??= b.world; if (on) b.second ??= await makeWorld(d, small);
-    const swap = () => { if (dive.id !== id) return; u.solid.remove(b.world.group); b.set(on ? b.second : b.first); $("h2", panel).textContent = on ? d.name : w.name; $("[data-line]", panel).textContent = on ? d.line : w.line; $("[data-how]", panel).textContent = on ? d.how : w.how; $("[data-truth]", panel).textContent = on ? d.truth : w.truth; more.textContent = on ? d.back : d.label; page.deep = on;
+    const swap = () => { if (dive.id !== id) return; u.solid.remove(b.world.group); b.set(on ? b.second : b.first); $("h2", panel).textContent = on ? d.name : w.name; $("[data-line]", panel).textContent = on ? d.line : about[id]?.asks ?? w.line; $("[data-facts]", panel).hidden = on; $("[data-how]", panel).textContent = on ? d.how : w.how; $("[data-truth]", panel).textContent = on ? d.truth : w.truth; more.textContent = on ? d.back : d.label; page.deep = on;
       tool?.leave?.(); work.replaceChildren(); $("[data-after]", panel).replaceChildren(); tool = panels[on ? `${id}/deeper` : id]?.(kit(b.world)) ?? null; page.canvas = tool; panel.scrollTop = 0; };
     closer(null);
     if (still) { swap(); page.busy = false; frames(); return; }
@@ -257,7 +258,7 @@ export async function createPage({ ids, options, look, build, view, panels = {},
   root.dataset.live = "yes"; window.universe = page;
   if (start) { page.travel?.(start); goIn(start, { quick: true, link: links.find((a) => a.dataset.id === start) }); }
   page.opening?.(gsap);
-  for (const id of first) await load(id);
+  await Promise.all(first.map(load));
   page.ready = true; root.dataset.all = "yes"; setTimeout(() => { u.measure = true; }, 1500);
   return page;
 }

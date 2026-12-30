@@ -25,7 +25,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const solid = new Scene();
   const camera = new PerspectiveCamera(fov, 1, near, far);
-  const L = { bloom: 0.5, vignette: 0.35, grain: 0.018, film: 1, bend: 0.5, dispersion: 0.12, lens: 0, glow: 0.05, envGain: 1, stiffness: 11, damping: 4.2, drift: 0.12, magnet: 0.28, tint: [0.8, 0.9, 1], ...look };
+  const L = { bloom: 0.5, vignette: 0.35, grain: 0.018, film: 1, bend: 0.5, dispersion: 0.12, lens: 0, glow: 0.05, envGain: 1, stiffness: 11, damping: 4.2, drift: 0.12, magnet: 0.15, tint: [0.8, 0.9, 1], ...look };
 
   const target = (o = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...o });
   const back = target({ depthBuffer: true, samples: coarse ? 2 : 4, depthTexture: new DepthTexture(4, 4, UnsignedIntType) });
@@ -54,7 +54,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
       vertexShader: GLASS_VERTEX, fragmentShader: glassFragment(env), transparent: true, depthTest: false, depthWrite: false, blending: NormalBlending,
       uniforms: {
         tBack: { value: null }, tDepth: { value: back.depthTexture }, uRes: { value: new Vector2(back.width, back.height) }, uView: { value: camera.matrixWorldInverse }, uProj: { value: camera.projectionMatrix },
-        uCentre: { value: v3() }, uVel: { value: v3() }, uTint: { value: v3().fromArray(o.tint) }, uRadius: { value: r }, uTime: { value: 0 }, uSeed: { value: bubbles.length * 3.71 }, uShake: { value: 0 }, uDent: { value: new Vector4(0, 1, 0, 0) }, uPop: { value: new Vector4(0, 1, 0, 0) }, uLamp: { value: [0, 1, 2].map(() => new Vector4()) }, uLampC: { value: [0, 1, 2].map(v3) }, ...envUniforms,
+        uCentre: { value: v3() }, uVel: { value: v3() }, uTint: { value: v3().fromArray(o.tint) }, uRadius: { value: r }, uTime: { value: 0 }, uSeed: { value: bubbles.length * 3.71 }, uSoft: { value: 0 }, uShake: { value: 0 }, uDent: { value: new Vector4(0, 1, 0, 0) }, uPop: { value: new Vector4(0, 1, 0, 0) }, uLamp: { value: [0, 1, 2].map(() => new Vector4()) }, uLampC: { value: [0, 1, 2].map(v3) }, ...envUniforms,
         uLens: { value: o.lens }, uBend: { value: o.bend }, uDisp: { value: o.dispersion }, uFilm: { value: o.film }, uFade: { value: 1 }, uLit: { value: 0 }, uInner: { value: v3() }, uInner2: { value: v3() }, uGlow: { value: o.glow }, uEnvGain: { value: o.envGain }, uNear: { value: near }, uFar: { value: far },
       },
     });
@@ -94,8 +94,8 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
         if (d >= need) continue;
         if (d > 0.01) { x += (dx / d) * (need - d); y += (dy / d) * (need - d); } else if (z.y0 > size.h * 0.35) y = z.y0 - need; else y = z.y1 + need;
       }
-      const m = Math.min(R + 8, size.w / 2); const n = Math.min(R + 8, size.h / 2);
-      x = Math.min(size.w - m, Math.max(m, x)); y = Math.min(size.h - n, Math.max(n, y));
+      const m = Math.min(R + 8, size.w / 2); const tall_ = Math.max(size.h, api.floor); const n = Math.min(R + 8, tall_ / 2);
+      x = Math.min(size.w - m, Math.max(m, x)); y = Math.min(tall_ - n, Math.max(n, y));
     }
     stuck = zones.some((z) => Math.hypot(x - Math.min(z.x1, Math.max(z.x0, x)), y - Math.min(z.y1, Math.max(z.y0, y))) < R + margin - 2);
     const [dx, dy] = [x - x0, y - y0];
@@ -130,7 +130,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
    * Bursting. Touched, the film tears at that point; the tear crosses a small bubble in about a
    * sixth of a second and a large one in a quarter. The air it held nudges what floats nearby.
    */
-  const drops = createDrops({ solid, size, camera }); const hole = v3();
+  const drops = createDrops({ solid, size, camera }); const hole = v3(); const spot_ = v3();
   function pop(b, x, y) {
     if (!b || b.id || b.gone || b.pop) return;
     const R = b.r * b.scale; b.held = false;
@@ -141,6 +141,8 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
   }
   function burst(dt) {
     drops.step(clock);
+    // In a crowd a blown bubble can be pressed over the words with nowhere to go. After a moment it gives in and bursts.
+    if (api.guard > 0.01) for (const b of blown) { if (b.held || b.gone || b.pop) { b.caught = 0; continue; } spot_.copy(b.pos); const cut = keepOut(spot_, b.r * b.scale); b.caught = cut > 4 || stuck ? (b.caught ?? 0) + dt : 0; if (b.caught > 2) { b.caught = 0; pop(b); } }
     for (const b of bubbles) {
       if (b.pop) { b.pop += dt / b.popTakes; b.u.uPop.value.w = b.pop; if (b.pop > 1.15) { b.pop = 0; b.gone = 2; b.again = b.blown ? 0 : 8; } } // the ones that belong to the picture return later
       else if (b.again > 0) b.again -= dt; else if (b.gone > 0 && !b.blown) { b.u.uPop.value.w = 0; b.gone = Math.max(0, Math.min(1, b.gone) - dt / 2.5); }
@@ -153,7 +155,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
   /** Lets go: the bubble leaves with a shiver and rises a little. `drop_` takes it back instead. */
   function release(drop_) {
     if (!breath) return; const { b } = breath; breath = null; b.held = false;
-    if (drop_) { b.gone = 0.001; b.ghost = true; return; }
+    if (drop_ || b.r < 0.01) { b.gone = 0.001; b.ghost = true; return; } // also when there was no room to blow one
     b.home.copy(b.pos); axes(); b.home.addScaledVector(e2, b.r * 0.5 + 0.15); if (api.guard > 0.01) { keepOut(b.home, b.r); if (stuck) b.home.copy(b.pos); } b.vel.clampLength(0, 4).addScaledVector(e2, 0.5); b.shake = 0.9;
   }
   function breathe(dt) {
@@ -227,6 +229,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
       b.hover += (b.want - b.hover) * ease(5, dt);
       if (b.want && was < 0.02) b.shake = Math.max(b.shake, 0.7);
       b.shake *= Math.exp(-2.2 * dt);
+      b.scale = 1 + 0.035 * b.hover * (1 - b.closed);
       const R = b.r * b.scale;
       const u = b.u;
       u.uCentre.value.copy(b.pos); u.uVel.value.copy(b.vel).multiplyScalar(1 / Math.max(R, 0.4)); u.uRadius.value = R; u.uTime.value = time; u.uShake.value = b.shake; u.uFade.value = b.fade * (b.gone ? Math.max(0, 1 - b.gone) : 1); u.uDent.value.set(b.dir.x, b.dir.y, b.dir.z, b.dent);
@@ -241,7 +244,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
       w.group.scale.setScalar(R * b.inner);
       // The world inside keeps showing its front, and turns a little as the eye moves past it.
       a.copy(b.watch ?? camera.position).sub(b.pos);
-      w.group.rotation.y = Math.atan2(a.x, a.z) * b.face + pointer.sx * 0.16 * (1 - b.closed) + b.spin + Math.sin(time * 0.21 + b.seed) * 0.06 * (1 - b.closed) + b.sway.x * 1.1;
+      w.group.rotation.y = Math.atan2(a.x, a.z) * b.face + pointer.sx * 0.12 * (1 - b.closed) + b.spin + Math.sin(time * 0.21 + b.seed) * 0.06 * (1 - b.closed) + b.sway.x * 1.1;
       w.group.rotation.x = 0.1 - Math.atan2(a.y, Math.hypot(a.x, a.z)) * 0.5 - pointer.sy * 0.07 * (1 - b.closed) + b.tilt + b.sway.z * 0.6;
       w.group.rotation.z = -b.sway.x * 0.9;
       w.uniforms.uClip.value.set(b.pos.x, b.pos.y, b.pos.z, R * 0.975 * b.clip);
@@ -293,8 +296,11 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
     for (const t of [b1, b2]) t.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
     for (const t of [c1, c2]) t.setSize(Math.ceil(w / 14), Math.ceil(h / 14));
     for (const b of bubbles) b.u.uRes.value.set(w, h);
-    camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
+    camera.aspect = size.w / size.h; camera.clearViewOffset(); api.slid = 0;
   }
+
+  /** Moves the whole picture up by some pixels, so that it scrolls with the words. Places are kept in the page's own pixels, where nothing has moved. */
+  function slide(px) { if (Math.abs(px - api.slid) < 0.05) return; api.slid = px; if (px) camera.setViewOffset(size.w, size.h, 0, px, size.w, size.h); else camera.clearViewOffset(); }
 
   /** Where a bubble is on the screen, in CSS pixels. */
   function where(b) {
@@ -312,7 +318,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
     physics(dt, clock); place(dt, clock); render(clock);
   }
   /** Has the graphics driver translate shaders without holding up the page. Without a part, the glass, sky and finishing passes. */
-  const warm = async (part) => { const gap = () => new Promise((f) => { setTimeout(f, 0); }); if (part) { await renderer.compileAsync(part, camera, solid); return; } await renderer.compileAsync(glass, camera); await gap(); await renderer.compileAsync(solid, camera); for (const m of [copy, bright, blur, grade]) { quad.material = m; await renderer.compileAsync(quad, flat); } };
+  const warm = async (part) => { const gap = () => new Promise((f) => { setTimeout(f, 0); }); if (part) { await renderer.compileAsync(part, camera, solid); return; } const all = [renderer.compileAsync(glass, camera)]; await gap(); all.push(renderer.compileAsync(solid, camera)); for (const m of [copy, bright, blur, grade]) { quad.material = m; all.push(renderer.compileAsync(quad, flat)); } await Promise.all(all); }; // the driver translates them side by side
   /** Lets everything come to rest and draws it once, for people who asked for stillness. */
   function settle(n = 40) { for (let i = 0; i < n; i += 1) { clock += 0.03; for (const t of ticks) t(0.03, clock); camera.updateMatrixWorld(); physics(0.03, clock); place(0.03, clock); } step(0.0001); }
   function frame(now) {
@@ -327,7 +333,7 @@ export function createUniverse({ canvas, env, look, envUniforms = {}, fov = 35, 
     if (count === 50) { if (slow / 50 > 0.0235 && quality > 0.55) { quality *= 0.82; resize(); } count = 0; slow = 0; }
   }
   const api = {
-    measure: false, scatter: 0, guard: 0, zones, keepOut, pop, empty, blow, release, grow: breathe, guideBreath, sizeAfter, blown, grab, drag, drop, renderer, solid, glass, camera, bubbles, byId, size, pointer, look: L, grade: grade.uniforms, ticks, before, coarse, back,
+    measure: false, scatter: 0, guard: 0, floor: 0, slid: 0, slide, zones, keepOut, pop, empty, blow, release, grow: breathe, guideBreath, sizeAfter, blown, grab, drag, drop, renderer, solid, glass, camera, bubbles, byId, size, pointer, look: L, grade: grade.uniforms, ticks, before, coarse, back,
     addBubble, setPointer, point, where, resize, step, settle, warm,
     start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); },
     stop() { running = false; cancelAnimationFrame(raf); },

@@ -19,6 +19,7 @@ export default function App() {
         <Route index element={<Elsewhere />} />
         <Route path="research/relevia" element={<Elsewhere />} />
         <Route path="projects/wayletter" element={<Elsewhere />} />
+        <Route path="projects/phycode" element={<Elsewhere />} />
         <Route path="research/diffusion" element={<Elsewhere />} />
         {routes.map(({ path, Component }) => (
           <Route

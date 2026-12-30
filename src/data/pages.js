@@ -78,6 +78,22 @@ export const pages = {
       url: `${SITE_URL}/projects/wayletter`,
     },
   },
+  "/projects/phycode": {
+    title: "PhyCode — Machine Learning, Computational Physics and Interactive Algorithms | Bushra Khandoker",
+    description: "Launch rockets with binary search, bring a lunar rover home with Dijkstra, and see how a small multilingual classifier was trained, tested and once rejected.",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "PhyCode",
+      description: "An interactive computational physics platform for learning algorithms through experiments.",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web browser",
+      sameAs: ["https://phy-code.vercel.app/", "https://github.com/bushrakhandoker708/PhyCode"],
+      author: { "@type": "Person", name: profile.name, url: SITE_URL },
+      url: `${SITE_URL}/projects/phycode`,
+      isAccessibleForFree: true,
+    },
+  },
   "/research/brfss": {
     title: "Comparing health survey models (in progress) · Bushra Khandoker",
     description: brfss.summary,

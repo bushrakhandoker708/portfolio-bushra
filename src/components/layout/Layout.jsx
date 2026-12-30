@@ -21,17 +21,23 @@ const formatDate = (iso) => {
   return `${d} ${MONTHS[mo - 1]} ${y}`;
 };
 
+/* The six ways in, in the order of the homepage. `also` names the quieter pages that belong to one of them. */
 const NAV = [
-  { to: "/", label: "Universe" },
-  { to: "/research", label: "Research" },
+  { to: "/research", label: "Research", also: ["/thinking"] },
   { to: "/projects", label: "Projects" },
-  { to: "/journey", label: "Journey" },
-  { to: "/archive", label: "Art" },
-  { to: "/about", label: "About" },
+  { to: "/overview", label: "Academic overview" },
+  { to: "/about", label: "About", also: ["/journey", "/archive"] },
   { to: "/cv", label: "CV" },
   { to: "/contact", label: "Contact" },
 ];
-const within = (pathname, to) => pathname === to || to !== "/" && pathname.startsWith(`${to}/`);
+/* In the phone menu under the six, and in the footer of every page. */
+const MORE = [
+  { to: "/journey", label: "Journey" },
+  { to: "/thinking", label: "How I think" },
+  { to: "/archive", label: "Art" },
+  { to: "/", label: "Universe" },
+];
+const current = (pathname, { to, also = [] }) => (pathname === to ? "page" : pathname.startsWith(`${to}/`) || also.includes(pathname) ? "true" : undefined);
 
 function SiteHeader() {
   const { scrollYProgress } = useScroll();
@@ -93,17 +99,22 @@ function SiteHeader() {
           <ul ref={list}>
             {NAV.map((n, i) => (
               <li key={n.to} style={{ "--i": i }}>
-                <Link to={n.to} aria-current={within(pathname, n.to) ? "page" : undefined}>{n.label}</Link>
+                <Link to={n.to} aria-current={current(pathname, n)}>{n.label}</Link>
               </li>
             ))}
+            <li className="site-nav__more" style={{ "--i": NAV.length }}>
+              {MORE.map((n) => <Link key={n.to} to={n.to} aria-current={pathname === n.to ? "page" : undefined}>{n.label}</Link>)}
+            </li>
             {mark && <li aria-hidden="true" className="site-nav__mark" style={{ transform: `translateX(${mark.x}px) scaleX(${mark.w / 100})` }} />}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
-          <Link to={overview ? "/" : "/overview"} className="mode-switch">
-            <span className="max-sm:hidden">{overview ? "Interactive portfolio" : "Academic overview"}</span>
-            <span className="sm:hidden">{overview ? "Portfolio" : "Overview"}</span>
-          </Link>
+        <div className="site-header__end">
+          {overview && (
+            <Link to="/" className="mode-switch">
+              <span className="max-sm:hidden">Interactive portfolio</span>
+              <span className="sm:hidden">Portfolio</span>
+            </Link>
+          )}
           <button ref={button} type="button" className="menu-button" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((v) => !v)}>
             {open ? "Close" : "Menu"}
           </button>
@@ -113,12 +124,17 @@ function SiteHeader() {
   );
 }
 
-/** The step before and the step after this page. A project page brings its own, with a picture. */
+/** The step before, kept small, and the step after, with its whole world. A project page brings its own. */
 function Further({ pathname }) {
   if (projects.some((p) => pathname === `/projects/${p.slug}`)) return null;
   return (
     <nav aria-label="Where to go next" className="further wrap streak">
-      {around(pathname).map((s) => <Link key={s.to} to={s.to}><Glass of={s.to} sizes="21rem" /><small>{s.label}</small><strong>{s.title}</strong><span>{s.line}</span></Link>)}
+      {around(pathname).map((s, i) => (
+        <Link key={s.to} to={s.to}>
+          <span className="further__words"><small>{s.label}</small><strong>{s.title}</strong><span>{s.line}</span></span>
+          {i === 1 && <Glass of={s.to} sizes="18rem" />}
+        </Link>
+      ))}
     </nav>
   );
 }
@@ -126,22 +142,23 @@ function Further({ pathname }) {
 function SiteFooter() {
   return (
     <footer data-site-footer className="site-footer">
-      <div className="wrap grid gap-8 py-12 text-sm text-muted lg:grid-cols-[1.2fr_2fr_auto]">
+      <div className="wrap site-footer__grid">
         <div>
           <p className="font-serif text-2xl text-ink">{profile.name}</p>
           <p className="mt-1">{profile.role}, {profile.affiliation}</p>
-          <p className="mt-3 text-xs text-faint">Last updated <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time></p>
+          <p className="mt-3 text-faint">Last updated <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time></p>
         </div>
-        <ul className="flex flex-wrap content-start gap-x-6 gap-y-1 [&_a]:inline-flex [&_a]:min-h-[32px] [&_a]:items-center" aria-label="Contact">
-          <li className="flex flex-wrap items-center gap-3"><a href={mailto("Hello from your portfolio")}>{profile.email}</a><CopyEmail /></li>
+        <ul aria-label="Contact">
+          <li className="site-footer__mail"><a href={mailto("Hello from your portfolio")}>{profile.email}</a><CopyEmail /></li>
           <li><Link to="/contact">Contact form</Link></li>
           <li><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span></a></li>
           <li><a href={profile.links.cvPdf}>Academic CV (PDF)</a></li>
-          <li><Link to="/overview">Academic overview</Link></li>
-          <li><Link to="/thinking">How I think</Link></li>
-          <li><a href={ART_PORTFOLIO} target="_blank" rel="noopener noreferrer">Art portfolio<span className="sr-only"> (opens in a new tab)</span></a></li>
         </ul>
-        <p><a href="#main" className="inline-flex min-h-[32px] items-center">Back to top</a></p>
+        <ul aria-label="More pages">
+          {MORE.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
+          <li><a href={ART_PORTFOLIO} target="_blank" rel="noopener noreferrer">Art portfolio<span className="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href="#main">Back to top</a></li>
+        </ul>
       </div>
     </footer>
   );

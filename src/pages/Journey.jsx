@@ -5,9 +5,9 @@ import { hope, links, stops, strands } from "../data/journey";
 import { PageHeader, Section } from "../components/ui";
 
 const COL = 152;
-const ROW = 150;
-const BW = 128;
-const BH = 64;
+const ROW = 160;
+const BW = 130;
+const BH = 80;
 const X = (s) => 14 + s.col * COL;
 const Y = (s) => 70 + strands.findIndex((r) => r.id === s.strand) * ROW;
 const byId = Object.fromEntries(stops.map((s) => [s.id, s]));
@@ -36,7 +36,7 @@ export default function Journey() {
       </PageHeader>
       <section aria-label="Journey map" className="wrap journey">
         <div className="journey__scroll" tabIndex={0} role="region" aria-label="Map, scrolls sideways on small screens">
-          <svg viewBox="0 0 1372 460">
+          <svg viewBox="0 0 1372 474">
             {strands.map((s, i) => <text key={s.id} x="14" y={52 + i * ROW} className="journey__strand" data-accent={s.accent}>{s.label}</text>)}
             {links.map((l) => <path key={l.join()} d={route(l)} className="journey__link" data-on={l.includes(at)} />)}
             {stops.map((s) => (
@@ -52,11 +52,15 @@ export default function Journey() {
           </svg>
         </div>
         <div className="journey__detail" aria-live="polite" data-accent={accentOf(stop)}>
-          <p className="num">{stop.when}</p>
-          <h2>{stop.label}</h2>
-          <p>{stop.text}</p>
-          {stop.credential && <Milestone id={stop.credential} />}
-          <Link to={stop.to} className="arrow-link">See {stop.label}</Link>
+          <div>
+            <p className="num">{stop.when}</p>
+            <h2>{stop.label}</h2>
+          </div>
+          <div>
+            <p>{stop.text}</p>
+            {stop.credential && <Milestone id={stop.credential} />}
+            <p><Link to={stop.to} className="arrow-link">See {stop.label}</Link></p>
+          </div>
         </div>
         <p className="note">Lines join things that share a theme. They do not claim that one led to the other.</p>
       </section>

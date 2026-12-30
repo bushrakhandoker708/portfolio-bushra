@@ -16,7 +16,7 @@ import { preloadRoute } from "../routes";
 let settle = null;
 
 /** The homepage and the Relevia study are pages of their own, outside the router. */
-export const standsAlone = (to) => /^\/(research\/(relevia|diffusion)|projects\/wayletter)?([?#]|$)/.test(String(to));
+export const standsAlone = (to) => /^\/(research\/(relevia|diffusion)|projects\/(wayletter|phycode))?([?#]|$)/.test(String(to));
 
 /** Called by the layout once the new route is in the document and scrolled into place. */
 export const transitionSettled = () => {

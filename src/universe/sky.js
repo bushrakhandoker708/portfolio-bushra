@@ -30,9 +30,12 @@ const PAINT = /* glsl */ `varying vec2 vUv; ${NOISE}
     float lon = (vUv.x - 0.5) * 6.2831853, lat = (vUv.y - 0.5) * 3.1415927; vec3 d = vec3(sin(lon) * cos(lat), sin(lat), -cos(lon) * cos(lat));
     vec3 q = d * 1.9 + vec3(4.1, 0.7, 2.3); vec3 w = vec3(fbm(q), fbm(q + 7.3), fbm(q + 15.1)) - 0.47; float smoke = fbm(q + w * 2.6); float fine = fbm(d * 5.2 + w * 3.4 + 3.0);
     float cloud = smoothstep(0.36, 0.78, smoke * 0.74 + fine * 0.26); float gap = smoothstep(0.3, 0.62, fbm(q * 0.8 + w * 1.4 + 21.0));
-    vec3 c = mix(vec3(0.0046, 0.0047, 0.0033), vec3(0.0020, 0.0021, 0.0014), smoothstep(-0.2, 0.9, abs(d.y + 0.1)));
-    c += vec3(0.0130, 0.0128, 0.0090) * cloud * (0.35 + 0.65 * gap); c += vec3(0.0120, 0.0076, 0.0040) * pow(cloud, 2.2) * (1.0 - gap);
-    float s = max(0.0, dot(d, ${SUN})); c += vec3(0.0360, 0.0245, 0.0125) * (pow(s, 9.0) * (0.16 + 0.84 * cloud) * 0.62 + pow(s, 60.0) * 0.5);
+    // Charcoal with olive in its shadows. The smoke is only a breath of tone; the light does the rest.
+    vec3 c = mix(vec3(0.0030, 0.0037, 0.0042), vec3(0.0018, 0.0023, 0.0028), smoothstep(0.0, 0.85, abs(d.y + 0.05)));
+    c += vec3(0.0017, 0.0020, 0.0015) * cloud * (0.35 + 0.65 * gap);
+    // Late sun in the haze around the garden, and further off to the right where the star stands.
+    float near = max(0.0, dot(d, normalize(vec3(0.30, 0.05, -0.95)))); c += vec3(0.0068, 0.0060, 0.0040) * pow(near, 22.0) * (0.72 + 0.28 * smoke);
+    float s = max(0.0, dot(d, ${SUN})); c += vec3(0.0150, 0.0118, 0.0072) * (pow(s, 9.0) * (0.16 + 0.84 * cloud) * 0.62 + pow(s, 60.0) * 0.5);
     float m = max(0.0, dot(d, normalize(vec3(-0.7, 0.5, -0.5)))); c += vec3(0.0054, 0.0068, 0.0052) * pow(m, 5.0) * (0.4 + 0.6 * fine);
     gl_FragColor = vec4(max(c, 0.0), 1.0);
   }`;
@@ -47,7 +50,7 @@ export async function sky(page) {
     vertexShader: "varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); }",
     fragmentShader: `varying vec3 vD; ${LOOK} ${NOISE} uniform float uK, uTime; uniform vec3 uHue;
       // Two sheets of the same smoke pass over each other, so slowly that only the depth is noticed.
-      void main() { vec3 d = normalize(vD); float t = uTime * 0.006; vec3 e = normalize(d + 0.10 * vec3(sin(t), cos(t * 0.8) - 1.0, 0.0)); vec3 c = mix(skyAt(d), skyAt(e), 0.42); c *= 0.82 + 0.36 * vnoise(d * 3.1 + vec3(t * 3.0, 0.0, t * 2.0)); gl_FragColor = vec4(c * uK * uHue, 1.0); }`,
+      void main() { vec3 d = normalize(vD); float t = uTime * 0.006; vec3 e = normalize(d + 0.10 * vec3(sin(t), cos(t * 0.8) - 1.0, 0.0)); vec3 c = mix(skyAt(d), skyAt(e), 0.42); c *= 0.94 + 0.12 * vnoise(d * 3.1 + vec3(t * 3.0, 0.0, t * 2.0)); gl_FragColor = vec4(c * uK * uHue, 1.0); }`,
   }));
   dome.frustumCulled = false; dome.renderOrder = -10; u.solid.add(dome);
 

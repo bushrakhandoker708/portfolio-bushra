@@ -5,5 +5,5 @@ const of = (id) => ({ sm: files[`../assets/worlds/${id}-sm.webp`], lg: files[`..
 /** Which bubble belongs to which page. */
 export const glass = {
   "/research/relevia": of("relevia"), "/projects/relevia-app": of("relevia"), "/research/diffusion": of("diffusion"), "/projects/hexalock": of("hexalock"), "/projects/studybuddy": of("studybuddy"),
-  "/projects/bushal": of("bushal"), "/projects/wayletter": of("wayletter"), "/archive": of("atelier"), "/journey": of("journey"),
+  "/projects/bushal": of("bushal"), "/projects/wayletter": of("wayletter"), "/archive": of("atelier"), "/journey": of("journey"), "/projects/phycode": of("phycode"),
 };

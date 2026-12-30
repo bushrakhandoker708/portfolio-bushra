@@ -42,16 +42,18 @@ export default function Thinking() {
       {CASES.map((c) => (
         <section key={c.id} id={c.id} className="think" data-accent={c.accent} aria-labelledby={`${c.id}-q`}>
           <div className="wrap">
-            <h2 id={`${c.id}-q`}>{c.question}</h2>
             <div className="think__grid">
-              <dl>
-                <div><dt>What I saw</dt><dd>{c.saw}</dd></div>
-                <div><dt>What it left out</dt><dd>{c.doubt}</dd></div>
-                <div><dt>What I checked</dt><dd>{c.check}</dd></div>
-                <div data-now><dt>What I say now</dt><dd>{c.now}</dd></div>
-                <div><dt>Still open</dt><dd>{c.open}</dd></div>
-              </dl>
-              <div>{c.figure}</div>
+              <div>
+                <h2 id={`${c.id}-q`}>{c.question}</h2>
+                <dl>
+                  <div><dt>What I saw</dt><dd>{c.saw}</dd></div>
+                  <div><dt>What it left out</dt><dd>{c.doubt}</dd></div>
+                  <div><dt>What I checked</dt><dd>{c.check}</dd></div>
+                  <div data-now><dt>What I say now</dt><dd>{c.now}</dd></div>
+                  <div><dt>Still open</dt><dd>{c.open}</dd></div>
+                </dl>
+              </div>
+              <div className="think__figure">{c.figure}</div>
             </div>
             <p><Link to={c.to} className="arrow-link">{c.link}</Link></p>
           </div>

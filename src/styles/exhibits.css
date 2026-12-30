@@ -158,6 +158,11 @@
 .case__facts dt { color: rgb(var(--faint)); } .case__facts dd { color: rgb(var(--ink)); }
 .detail-list > div { display: grid; gap: 0.75rem 3rem; padding-block: 2rem; border-top: 1px solid rgb(var(--ink) / 0.13); }
 .detail-list > div:first-child { border-top: 0; padding-top: 0; }
+/* The end of the Projects page: one small project, then practice in three columns. */
+.smaller { padding-top: calc(var(--gap-part) * 0.8); } .smaller > .wrap:first-child { margin-bottom: var(--gap-block); } .smaller .project-list__link { border-block: 1px solid rgb(var(--ink) / 0.14); }
+.earlier { display: grid; gap: 2.25rem clamp(1.5rem, 3vw, 3rem); } .earlier__lead { padding-bottom: 2.25rem; border-bottom: 1px solid rgb(var(--ink) / 0.14); } .earlier__lead p { margin-top: 0.6rem; max-width: 42rem; color: rgb(var(--muted)); }
+.earlier h4 { margin-bottom: 0.6rem; font-size: 1rem; color: rgb(var(--muted)); } .earlier li li { line-height: 2rem; }
+@media (min-width: 640px) { .earlier { grid-template-columns: repeat(3, minmax(0, 1fr)); } .earlier__lead { grid-column: 1 / -1; } }
 .detail-list dt { font-family: var(--face); font-size: 1.5rem; line-height: 1.25; } .detail-list dd > p:first-child { color: rgb(var(--muted)); max-width: 42rem; }
 @media (min-width: 900px) { .detail-list > div { grid-template-columns: 1fr 2fr; } }
 .next-up { padding-top: clamp(3rem, 7vw, 6rem); } .next-up > a { display: grid; gap: 2rem; align-items: center; padding-block: 2.5rem; border-block: 1px solid rgb(var(--ink) / 0.16); color: rgb(var(--ink)); text-decoration: none; }

@@ -6,10 +6,24 @@ import { Finding, ForestPlot, GapPlot, MeasurePlot, PlanPlot } from "../componen
 
 const STUDIES = [["relevia", ForestPlot, "lavender"], ["diffusion", MeasurePlot, "sky"], ["wine", GapPlot, "teal"], ["brfss", PlanPlot, "gold"]];
 
+/** The four studies at a glance: each row leads to its place further down the page. */
+function StudyIndex() {
+  return (
+    <nav aria-label="The four studies" className="study-index">
+      <ul>
+        {STUDIES.map(([id]) => {
+          const r = records[id];
+          return <li key={id}><a href={`#${id}`}><strong>{r.title}</strong><b>{r.number ?? "No result yet"}</b><span>{r.brief}</span></a></li>;
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export default function Research() {
   return (
     <>
-      <PageHeader title={<>I look for what the <em className="red">average</em> leaves out</>} accent="lavender">
+      <PageHeader title={<>I look for what the <em className="red">average</em> leaves out</>} accent="lavender" visual={<StudyIndex />}>
         <p className="lede">My work is about judging machine learning models: which errors a score hides, how sure a small study can be, and what it costs to run a model on an ordinary computer.</p>
       </PageHeader>
       <div className="wrap">

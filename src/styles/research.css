@@ -116,25 +116,31 @@
 /* ---- Journey ---- */
 .journey svg { width: 100%; min-width: 74rem; height: auto; }
 .journey g { cursor: pointer; outline: none; }
-.journey__strand { fill: rgb(var(--accent)); font-size: 15px; }
-.journey__link { fill: none; stroke: rgb(var(--ink) / 0.28); stroke-width: 1.5; transition: stroke 300ms; }
+.journey__strand { fill: rgb(var(--accent)); font-size: 17px; }
+.journey__link { fill: none; stroke: rgb(var(--ink) / 0.42); stroke-width: 1.5; transition: stroke 300ms; }
 .journey__link[data-on="true"] { stroke: rgb(var(--ink)); stroke-width: 2.4; }
 .journey rect { fill: rgb(var(--surface)); stroke: rgb(var(--ink) / 0.25); transition: stroke 250ms, fill 250ms; }
 .journey g[data-near="true"] rect { stroke: rgb(var(--accent)); }
 .journey g[aria-pressed="true"] rect { fill: rgb(var(--accent)); stroke: rgb(var(--accent)); }
 .journey g:focus-visible rect { stroke: #fff; stroke-width: 3; }
-.journey__box { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0 10px; font-size: 13.5px; line-height: 1.22; color: rgb(var(--ink)); }
-.journey__box small { font-size: 12px; color: rgb(var(--faint)); }
+.journey__box { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0 9px; font-size: 15.75px; line-height: 1.2; color: rgb(var(--ink)); }
+.journey__box small { font-size: 14px; color: rgb(var(--faint)); }
 .journey g[aria-pressed="true"] :is(.journey__box, small) { color: rgb(var(--canvas)); }
-.journey__detail { display: grid; gap: 0.5rem; align-content: start; justify-items: start; max-width: 44rem; min-height: 13rem; margin-block: 1.5rem 1rem; }
+.journey__detail { display: grid; gap: 0.75rem clamp(2.5rem, 5vw, 6rem); align-content: start; min-height: 11rem; margin-block: clamp(1.5rem, 3vw, 2.5rem) 1rem; }
+@media (min-width: 1024px) { .journey__detail { grid-template-columns: minmax(13rem, 3.4fr) minmax(0, 8.6fr); } }
 .journey__detail .num { color: rgb(var(--accent)); }
-.journey__detail h2 { font-size: 2.4rem; }
-.journey__detail > p:nth-of-type(2) { font-size: 1.1rem; color: rgb(var(--muted)); }
+.journey__detail h2 { font-size: var(--title); }
+.journey__detail > div + div > p:first-child { max-width: 42rem; font-size: var(--lead); line-height: 1.5; color: rgb(var(--ink) / 0.92); } .journey__detail > div + div > p:last-child { margin-top: 0.9rem; }
 
 /* ---- Academic overview: the same night on screen, black on white in print ---- */
 .print-only { display: none !important; }
 .paper { color: rgb(var(--ink)); }
-.paper__sheet { max-width: 84rem; margin-inline: auto; padding: clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 4.4vw, 4rem) 5rem; font-size: var(--body); line-height: 1.6; }
+.paper__sheet { padding-block: clamp(2.5rem, 5vw, 5rem); font-size: var(--body); line-height: 1.6; }
+/* The CV shares the margin and the rail of the other pages; printed, it keeps its own narrow columns. */
+@media screen and (min-width: 1024px) {
+  .cv header { display: flex; justify-content: space-between; align-items: flex-end; gap: 3rem; } main .cv h1 { font-size: var(--display); max-width: none; white-space: nowrap; } .cv h1 + p { margin-top: 0.9rem; }
+  .cv .cv__part { grid-template-columns: minmax(13rem, 3.4fr) minmax(0, 8.6fr); gap: 0 clamp(2.5rem, 5vw, 6rem); padding-block: 2rem; } .cv__part > div { max-width: 48rem; }
+}
 main .paper h2 { font-size: clamp(1.5rem, 2vw, 2rem); line-height: 1.2; }
 main .paper h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
 .paper a { color: rgb(var(--ink)); text-decoration-color: rgb(var(--ink) / 0.4); }
@@ -144,7 +150,7 @@ main .paper h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
 .paper__links { align-self: end; }
 .paper__links a { display: inline-block; min-height: 24px; }
 .paper section { display: grid; gap: 1rem clamp(2rem, 5vw, 5rem); padding-block: clamp(2rem, 3.6vw, 3.25rem); border-top: 1px solid rgb(var(--ink) / 0.14); }
-@media (min-width: 900px) { .paper section { grid-template-columns: 16rem minmax(0, 1fr); } }
+@media (min-width: 900px) { .paper section { grid-template-columns: minmax(13rem, 3.4fr) minmax(0, 8.6fr); } }
 .paper section.paper__lead { display: block; border: 0; padding-top: 0; font-size: var(--lead); line-height: 1.5; }
 .paper__lead > p { max-width: 50rem; }
 .paper__lead p + p { margin-top: 1rem; font-size: var(--body); color: rgb(var(--muted)); }
@@ -161,6 +167,8 @@ main .paper h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
 .paper tbody th { font-weight: 500; }
 .paper__two { display: grid; gap: 1.75rem clamp(2rem, 4vw, 4rem); }
 @media (min-width: 600px) { .paper__two { grid-template-columns: 1fr 1fr; } }
+@media screen and (min-width: 900px) { .paper h1 { max-width: none; white-space: nowrap; } }
+@media screen and (min-width: 600px) { .paper__two > li:first-child { grid-column: 1 / -1; } .paper__two > li:first-child p { max-width: 46rem; } }
 @media (max-width: 599px) {
   .paper :is(table, tbody, tr, td, th) { display: block; padding-right: 0; }
   .paper thead { display: none; }
@@ -174,7 +182,7 @@ main .paper h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
 @media print {
   .print-only { display: list-item !important; }
   .paper { color: rgb(var(--ink)); }
-  .paper__sheet { max-width: none; padding: 0; font-size: 9.6pt; line-height: 1.38; }
+  .paper .paper__sheet { max-width: none; padding: 0; font-size: 9.6pt; line-height: 1.38; }
   .paper h1 { font-size: 24pt; }
   .paper h2 { font-size: 12pt; }
   .paper h3, .paper table, .paper__meta, .paper__lead p + p { font-size: 9.6pt; }

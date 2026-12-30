@@ -26,7 +26,7 @@ const inline = async (html) => {
 };
 // Pages that are documents of their own, built by Vite under dist/src.
 const OWN = {};
-for (const [path, from] of [["/", "universe"], ["/research/relevia", "relevia"], ["/research/diffusion", "diffusion"], ["/projects/wayletter", "wayletter"]]) OWN[path] = await inline(await readFile(join(dist, "src", from, "index.html"), "utf8"));
+for (const [path, from] of [["/", "universe"], ["/research/relevia", "relevia"], ["/research/diffusion", "diffusion"], ["/projects/wayletter", "wayletter"], ["/projects/phycode", "phycode"]]) OWN[path] = await inline(await readFile(join(dist, "src", from, "index.html"), "utf8"));
 let template = (await readFile(join(dist, "index.html"), "utf8")).replace("<!--app-head-->", `${preload}\n    <!--app-head-->`);
 template = await inline(template);
 
@@ -35,7 +35,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 const safeJson = (o) => JSON.stringify(o ?? {}).replace(/</g, "\\u003c");
 
 // Pictures for shared links, made by scripts/make-og.mjs.
-const OG = { "/research/relevia": "relevia", "/projects/relevia-app": "relevia", "/research/diffusion": "diffusion", "/projects/wayletter": "wayletter", "/thinking": "thinking", "/projects/studybuddy": "studybuddy", "/projects/hexalock": "hexalock", "/projects/bushal": "bushal" };
+const OG = { "/research/relevia": "relevia", "/projects/relevia-app": "relevia", "/research/diffusion": "diffusion", "/projects/wayletter": "wayletter", "/projects/phycode": "phycode", "/thinking": "thinking", "/projects/studybuddy": "studybuddy", "/projects/hexalock": "hexalock", "/projects/bushal": "bushal" };
 const ogAlt = { home: "Bushra Khandoker’s name beside glass bubbles, each holding a small model of a subject" };
 
 function head(path, meta, { noindex = false } = {}) {

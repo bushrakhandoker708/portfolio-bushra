@@ -14,6 +14,7 @@ const ROUTES = [
   "/projects/wine-quality",
   "/projects",
   "/projects/wayletter",
+  "/projects/phycode",
   "/projects/studybuddy",
   "/projects/hexalock",
   "/projects/bushal",
@@ -110,7 +111,7 @@ test("every internal link resolves", async ({ page, request }) => {
   expect(broken).toEqual([]);
 });
 
-for (const [route, name, target] of [["/research/brfss", "Skip to content", "main"], ["/research/diffusion", "Skip to the study", "summary"], ["/projects/wayletter", "Skip to the project", "summary"]]) test(`skip link moves focus to the main content on ${route}`, async ({ page, isMobile }) => {
+for (const [route, name, target] of [["/research/brfss", "Skip to content", "main"], ["/research/diffusion", "Skip to the study", "summary"], ["/projects/wayletter", "Skip to the project", "summary"], ["/projects/phycode", "Skip to the project", "summary"]]) test(`skip link moves focus to the main content on ${route}`, async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard test runs on desktop");
   await page.goto(route);
   await page.keyboard.press("Tab");
@@ -147,9 +148,11 @@ test("the homepage menu on a phone keeps the overview and CV in reach", async ({
   test.skip(!isMobile, "the compact menu is for phones");
   await page.goto("/");
   const main = page.getByRole("navigation", { name: "Main" });
-  await expect(main.getByRole("link", { name: "Academic overview" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "CV" })).toBeVisible();
+  // The bar holds the monogram and the menu; the CV is also under the introduction.
+  await expect(page.locator(".hero").getByRole("link", { name: "View CV" })).toHaveAttribute("href", "/cv");
   await main.getByText("Menu", { exact: true }).tap();
+  await expect(main.getByRole("link", { name: "Academic overview" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "CV", exact: true })).toBeVisible();
   await expect(main.getByRole("link", { name: "Contact" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(main.getByRole("link", { name: "Contact" })).toBeHidden();
@@ -254,8 +257,9 @@ test("nothing on the two new pages points at a prototype", async ({ request }) =
   }
 });
 
-test("overview and portfolio switch both ways", async ({ page }) => {
+test("overview and portfolio switch both ways", async ({ page, isMobile }) => {
   await page.goto("/");
+  if (isMobile) await page.getByRole("navigation", { name: "Main" }).getByText("Menu", { exact: true }).tap(); // on a phone it is in the menu
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /overview/i }).click();
   await expect(page).toHaveURL(/\/overview$/);
   await page.locator("header").getByRole("link", { name: /portfolio/i }).first().click();
@@ -401,4 +405,78 @@ test("project models are released when far away, and each has a described still"
     expect(await page.locator(".stage canvas").count()).toBeLessThanOrEqual(2);
   }
   for (const img of await page.locator(".stage > img").all()) await expect(img).toHaveAttribute("alt", /.{20,}/);
+});
+
+test("PhyCode: the search, the rover and the repaired code respond", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/projects/phycode");
+  for (let i = 0; i < 10; i++) await page.locator("[data-middle]").click();
+  await expect(page.locator('[data-lab="escape"] [data-says]')).toContainText("Found in 10 launches. 11.20 km/s");
+  await page.locator("#move").fill("0");
+  await expect(page.locator('[data-energy="bfs"]')).toHaveText("0");
+  await page.locator("[data-drive]").click();
+  await expect(page.locator('[data-energy="bfs"]')).toHaveText("126");
+  await expect(page.locator('[data-energy="dijkstra"]')).toHaveText("93");
+  await expect(page.locator('[data-times="p"]')).toContainText("2 times");
+  await page.locator("[data-fix]").click();
+  await expect(page.locator('[data-times="p"]')).toContainText("4 times");
+});
+
+test("PhyCode: the classifier is fetched only when asked, and reads three languages", async ({ page }) => {
+  const asked = []; page.on("request", (r) => asked.push(r.url()));
+  await page.goto("/projects/phycode");
+  await page.waitForLoadState("networkidle");
+  expect(asked.filter((u) => /phi-diagnose|youtube/.test(u))).toEqual([]);
+  await page.locator("[data-read]").click();
+  await expect(page.locator("p[data-from]")).toContainText("Worked out here");
+  for (const id of ["bn", "banglish", "en"]) { await page.locator(`[data-say="${id}"]`).click(); await expect(page.locator("[data-step]")).toHaveText("Look at the energy"); }
+  await page.locator('[data-say="other"]').click();
+  await expect(page.locator("[data-step]")).toHaveText("Which end moves");
+  await page.locator("#own").fill("idk");
+  await expect(page.locator("[data-step]")).toHaveText("Ask one question");
+});
+
+test("PhyCode leads the projects with three ways in", async ({ page }) => {
+  await page.goto("/projects");
+  const box = page.locator("#phycode");
+  await expect(box.getByRole("link", { name: "Launch PhyCode" })).toHaveAttribute("href", "https://phy-code.vercel.app/");
+  await expect(box.getByRole("link", { name: "View source code" })).toHaveAttribute("href", /github\.com\/bushrakhandoker708\/PhyCode/);
+  await box.getByRole("link", { name: "Explore case study" }).click();
+  await expect(page).toHaveURL(/\/projects\/phycode$/);
+  await expect(page.locator("h1")).toHaveText("PhyCode");
+});
+
+test("the opening keeps its order, fits the width and scrolls with its worlds", async ({ page }) => {
+  await page.goto("/");
+  const y = (s) => page.locator(s).first().evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  const [place, name, claim, ways] = [await y(".place"), await y("h1"), await y(".claim"), await y(".first")];
+  expect(place).toBeLessThan(name); expect(name).toBeLessThan(claim); expect(claim).toBeLessThan(ways);
+  const surname = await page.locator("h1 span").last().boundingBox(); const wide = page.viewportSize().width;
+  expect(surname.x).toBeGreaterThanOrEqual(12); expect(surname.x + surname.width).toBeLessThanOrEqual(wide - 12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(wide);
+});
+
+test("the phone menu fills the screen, holds the page still and closes", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/"); const main = page.getByRole("navigation", { name: "Main" }); const { width, height } = page.viewportSize();
+  await main.getByText("Menu", { exact: true }).tap();
+  const sheet = await page.locator(".more > div").boundingBox(); expect(sheet.width).toBeGreaterThanOrEqual(width - 1); expect(sheet.height).toBeGreaterThanOrEqual(height - 1);
+  for (const name of ["Research", "Projects", "Academic overview", "About", "CV", "Contact", "GitHub"]) { const link = main.getByRole("link", { name, exact: true }); await expect(link).toBeVisible(); const r = await link.boundingBox(); expect(r.x + r.width).toBeLessThanOrEqual(width); }
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await main.getByText("Close", { exact: true }).tap(); await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+});
+
+test("the questions lead to the work, and a result never stands without its conditions", async ({ page }) => {
+  await page.goto("/"); const asking = page.locator(".asking");
+  await expect(asking.getByRole("heading", { level: 3 })).toHaveCount(3); await expect(asking.locator("svg")).toHaveCount(3);
+  await expect(asking.locator("circle.right").first()).toBeAttached(); expect(await asking.locator('[data-figure="cases"] circle').count()).toBe(150); expect(await asking.locator('[data-figure="cases"] .right').count()).toBe(89);
+  const leg = page.locator('.leg[data-leg="phycode"] .found'); await expect(leg).toContainText("90.8%"); await expect(leg).toContainText("65.3%");
+  const pilot = page.locator('.leg[data-leg="relevia"] .found'); await expect(pilot).toContainText("eight synthetic scenarios"); await expect(pilot).toContainText("includes zero");
+});
+
+test("PhyCode is one of the homepage's worlds and leads to its case study", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('#gates a[data-id="phycode"]')).toHaveAttribute("href", "/projects/phycode");
+  await expect(page.locator('.leg[data-leg="phycode"] a[href="/projects/phycode"]')).toHaveCount(1);
+  await expect(page.locator(".rail [data-stop]")).toHaveCount(await page.locator("#gates a").count() + 1); // each world, and the way on
 });

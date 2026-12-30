@@ -50,7 +50,7 @@ export const GLASS_VERTEX = /* glsl */ `
 
 export const glassFragment = (env) => /* glsl */ `
   uniform sampler2D tBack, tDepth; uniform vec2 uRes; uniform mat4 uView, uProj;
-  uniform vec3 uCentre, uTint; uniform float uTime, uSeed, uLens, uBend, uDisp, uFilm, uFade, uNear, uFar, uGlow, uEnvGain, uLit; uniform vec3 uInner, uInner2;
+  uniform vec3 uCentre, uTint; uniform float uRadius, uSoft, uTime, uSeed, uLens, uBend, uDisp, uFilm, uFade, uNear, uFar, uGlow, uEnvGain, uLit; uniform vec3 uInner, uInner2;
   uniform vec4 uLamp[3]; uniform vec3 uLampC[3]; uniform vec4 uPop;
   varying vec3 vN, vP;
   ${NOISE} ${FILM}
@@ -81,7 +81,8 @@ export const glassFragment = (env) => /* glsl */ `
       float w = (float(i) + h31(vec3(gl_FragCoord.xy, uTime))) / 12.0; // red to violet
       float k = 1.0 + pull * (1.0 + (w - 0.5) * uDisp) + (w - 0.5) * uDisp * 0.07 * rho * rho;
       vec3 weight = clamp(vec3(1.4 - 2.8 * w, 1.0 - abs(w - 0.5) * 2.4, 2.8 * w - 1.4), 0.0, 1.0) + 0.02;
-      behind += texture2D(tBack, clamp(mid + d * k, 0.001, 0.999)).rgb * weight; sum += weight;
+      float turn = float(i) * 2.4 + w * 6.283; vec2 blur = vec2(cos(turn) * uRes.y / uRes.x, sin(turn)) * uSoft * sqrt(w); // what floats far off is seen through more air
+      behind += textureLod(tBack, clamp(mid + d * k + blur, 0.001, 0.999), 0.0).rgb * weight; /* a fixed level lets the driver keep the loop a loop */ sum += weight;
     }
     behind /= sum;
     // Water drains downwards: the top of the film is thinnest and palest, the foot thick and slow in colour.
@@ -95,12 +96,13 @@ export const glassFragment = (env) => /* glsl */ `
     vec3 Rf = reflect(-V, Nr); vec3 front = env(Rf) * uEnvGain + lamps(Rf);
     // The far wall of the bubble is a hollow mirror: a smaller, upturned echo of the same lights.
     vec3 inner = env(reflect(-V, -reflect(-N, V))) * uEnvGain;
-    vec3 col = behind * (1.0 - F) * mix(vec3(1.0), uTint, 0.25 + 0.5 * rim) + front * F + inner * F * (1.0 - F) * 0.22 * smoothstep(0.15, 0.7, rim);
-    col += uTint * uGlow * pow(rim, 3.2);
+    vec3 col = behind * (1.0 - F) * mix(vec3(1.0), uTint, 0.25 + 0.5 * rim) + front * F * 1.2 + inner * F * (1.0 - F) * 0.36 * smoothstep(0.15, 0.7, rim);
+    col += uTint * uGlow * pow(rim, 4.8) * (0.55 + 0.9 * max(0.0, dot(N, vec3(0.55, 0.74, 0.39)))); // thin, and brighter on the side of the light
     // The light of the world inside: it fills the lower bowl of the glass, climbs its rim, and leaves the middle clear.
-    float bowl = 0.5 - 0.5 * N.y; col += uInner * uLit * (pow(rim, 3.4) * (0.07 + 0.27 * bowl) + 0.0035 * bowl * (1.0 - rim)) + uInner2 * uLit * pow(rim, 3.4) * (1.0 - bowl) * 0.2;
+    float bowl = 0.5 - 0.5 * N.y; col += uInner * uLit * (pow(rim, 4.6) * (0.05 + 0.3 * bowl * bowl) + 0.0035 * bowl * (1.0 - rim)) + uInner2 * uLit * pow(rim, 4.6) * (1.0 - bowl) * 0.2;
     col = mix(col, col * 1.6 + behind * 0.5 + front * 0.3 + 0.09, lip);
-    float edge = smoothstep(0.0, max(fwidth(c) * 2.0, 0.03), c - 0.012);
+    // The outline is softened over two pixels whatever the size, so the film ends like a film and not like a saw.
+    float px = uProj[1][1] * uRadius / max(0.05, -(uView * vec4(uCentre, 1.0)).z) * 0.5 * uRes.y; float edge = smoothstep(0.2, 2.4, (1.0 - rho) * px);
     gl_FragColor = vec4(col, edge * uFade);
   }
 `;

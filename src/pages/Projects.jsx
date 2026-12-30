@@ -4,7 +4,7 @@ import { worldOf } from "../data/worlds";
 import { step } from "../data/way";
 import { projects, otherProjects, coursework } from "../data/projects";
 import { Masked, PageHeader, Section, SmartLink } from "../components/ui";
-import { RevealGroup, RevealItem } from "../components/motion";
+import PhycodeFeature from "../components/PhycodeFeature";
 import Glass from "../components/Glass";
 import { LibraryWorld } from "../components/viz/SmallWorlds";
 import winePlot from "../assets/img/wine-roc-pr.webp";
@@ -21,16 +21,24 @@ const WORLDS = [
 ];
 const wine = { title: "Wine quality classification", kind: "Machine learning · coursework", summary: "A comparison of k-nearest neighbours, support vector machines and linear discriminant analysis using the same white-wine dataset, preprocessing and evaluation protocol." };
 
+const PRACTICE = [
+  ["Programming practice", ["Data-Structure-And-Algorithm", "Leetcode_Solutions_cpp", "uri_beecrowd_c", "uri_beecrowd_cpp", "uri_beecrowd_python"]],
+  ["Learning and experiments", ["Ai-Machine-Learning", "physics-playground", "EmpowerTube", "empowereducation", "mentalwellbeing", "space-invaders", "Random-Password-Generator"]],
+  ["Portfolio source", ["Art-Portfolio", "portfolio-bushra"]],
+];
+
 export default function Projects() {
   return (
     <>
       <PageHeader title="Projects">
-        <p className="lede">Each world on the homepage is something I built. Here they are in order, with what each one does.</p>
+        <p className="lede">I build computational systems that help people investigate how the world works.</p>
       </PageHeader>
+
+      <PhycodeFeature />
 
       <section id="featured-projects" className="wrap" aria-label="Main projects">
         <ul className="drift">
-          {WORLDS.map((w, i) => (
+          {WORLDS.map((w) => (
             <li key={w.to}>
               <article className="drift__world" data-world={worldOf(w.to)}>
                 <Link to={w.to}>
@@ -41,7 +49,7 @@ export default function Projects() {
                     <p className="drift__more">{w.more}</p>
                     <span className="drift__go">Open {w.title}</span>
                   </div>
-                  <Glass of={w.to} eager={i === 0} sizes="(max-width: 760px) 92vw, 44vw" data-shared />
+                  <Glass of={w.to} sizes="(max-width: 760px) 92vw, 44vw" data-shared />
                 </Link>
               </article>
             </li>
@@ -49,53 +57,38 @@ export default function Projects() {
         </ul>
       </section>
 
-      <Section id="further-projects" title="A smaller study">
-        <ul className="project-list">
-          <li>
-            <Link to="/projects/wine-quality" className="project-list__link">
-              <div className="project-list__image"><img src={winePlot} alt="" width="1211" height="540" loading="lazy" /></div>
-              <div>
-                <p className="text-sm text-faint">{wine.kind}</p>
-                <h3 className="mt-2 text-2xl">{wine.title}</h3>
-                <p className="mt-3 max-w-prose text-muted">{wine.summary}</p>
-              </div>
-              <span className="project-list__cta">Open the study</span>
-            </Link>
-          </li>
-        </ul>
-      </Section>
-
-      <section id="smaller" aria-labelledby="smaller-heading" className="pt-12">
-        <div className="wrap pb-10"><Masked id="smaller-heading" className="text-4xl">One more coursework app</Masked></div>
+      <section id="smaller" aria-labelledby="smaller-heading" className="smaller">
+        <div className="wrap"><Masked id="smaller-heading">Smaller coursework</Masked></div>
         <div className="worlds"><LibraryWorld item={coursework.find((c) => c.title === "BookVerse")} /></div>
+        <div id="further-projects" className="wrap">
+          <Link to="/projects/wine-quality" className="project-list__link">
+            <div className="project-list__image"><img src={winePlot} alt="" width="1211" height="540" loading="lazy" /></div>
+            <div>
+              <p className="text-sm text-faint">{wine.kind}</p>
+              <h3 className="mt-2">{wine.title}</h3>
+              <p className="mt-3 max-w-prose text-muted">{wine.summary}</p>
+            </div>
+            <span className="project-list__cta">Open the study</span>
+          </Link>
+        </div>
       </section>
 
-      <Section id="other" title="Other projects">
-        <RevealGroup as="ul" className="grid gap-x-12 md:grid-cols-2">
-          {otherProjects.map((p) => (
-            <RevealItem as="li" key={p.title} className="rule-top py-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-xl">{p.title}</h3>
-                <span className="text-sm text-faint">{p.year}</span>
-              </div>
-              <p className="mt-3 text-muted">{p.summary}</p>
-              <p className="mt-3 text-sm text-faint">{p.tech.join(" · ")}</p>
-              <ul className="mt-4 flex gap-4">
-                {p.links.map((l) => <li key={l.href}><SmartLink href={l.href}>{l.label}</SmartLink></li>)}
-              </ul>
-            </RevealItem>
-          ))}
-        </RevealGroup>
-      </Section>
       <Section id="repositories" title="Earlier work and practice">
-        <div className="grid gap-7 sm:grid-cols-2">
-          {[
-            ["Programming practice", ["Data-Structure-And-Algorithm","Leetcode_Solutions_cpp","uri_beecrowd_c","uri_beecrowd_cpp","uri_beecrowd_python"]],
-            ["Learning and experiments", ["Ai-Machine-Learning","physics-playground","EmpowerTube","empowereducation","mentalwellbeing","space-invaders","Random-Password-Generator"]],
-            ["Portfolio source", ["Art-Portfolio","portfolio-bushra"]]
-          ].map(([group,repos]) => <div key={group}><h3 className="mb-3 text-xl">{group}</h3>
-            <ul className="space-y-2">{repos.map(repo => <li key={repo}><a href={repoTree(repo)}>{repo.replace(/[-_]/g," ")}</a></li>)}</ul></div>)}
-        </div>
+        <ul className="earlier">
+          {otherProjects.map((p) => (
+            <li key={p.title} className="earlier__lead">
+              <h3>{p.title}</h3>
+              <p>{p.summary}</p>
+              <p className="note">{p.year}. {p.tech.join(", ")}. {p.links.map((l) => <SmartLink key={l.href} href={l.href}>{l.label}</SmartLink>)}</p>
+            </li>
+          ))}
+          {PRACTICE.map(([group, repos]) => (
+            <li key={group}>
+              <h4>{group}</h4>
+              <ul>{repos.map((repo) => <li key={repo}><a href={repoTree(repo)}>{repo.replace(/[-_]/g, " ")}</a></li>)}</ul>
+            </li>
+          ))}
+        </ul>
       </Section>
     </>
   );

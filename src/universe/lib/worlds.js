@@ -1,6 +1,6 @@
 import { GLOSS } from "./gloss";
 import {
-  AdditiveBlending, BufferAttribute, CatmullRomCurve3, DynamicDrawUsage, SphereGeometry, TubeGeometry, Vector3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, PlaneGeometry, SRGBColorSpace, ShaderMaterial, Vector2, Vector4,
+  AdditiveBlending, BufferAttribute, CatmullRomCurve3, DynamicDrawUsage, SphereGeometry, TubeGeometry, Vector3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, PlaneGeometry, SRGBColorSpace, ShaderMaterial, Vector2, Vector4, Points, BufferGeometry,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -11,6 +11,7 @@ import { ACTS as WORKING } from "../../components/stage/acts";
 import { strands, stops } from "../../data/journey";
 import { value as evaluate } from "../../lib/expression";
 import { NOISE } from "./glsl";
+import { launchpad } from "./launchpad";
 import { openable } from "./letter";
 import { table } from "./table";
 
@@ -24,6 +25,7 @@ const find = (set, file) => Object.entries(set).find(([k]) => k.endsWith(`/${fil
  * `truth` says plainly whether what moves is a result or an explanation.
  */
 export const WORLDS = [
+  { id: "phycode", read: "Read the PhyCode case study", how: "Choose a speed and launch. Phi is watching.", name: "PhyCode", line: "What if your code could change the universe?", truth: "The paths are calculated by PhyCode’s own simulation. The Earth’s pictures are by Solar System Scope (CC BY 4.0, changed), and the rocket is based on a NASA model.", to: "/projects/phycode", make: launchpad, glow: [0.16, 0.26, 0.42] },
   { id: "relevia", read: "Read the Relevia study", how: "Click the letter on the bench to open it. Drag to look around.", name: "Relevia", line: "How far can a small language model be trusted to reply?", truth: "The park is the drawing that opens the app, modelled in Blender.", to: "/research/relevia", model: "relevia", at: [0, 1.22, 0], fit: 2.3, turn: 0, gain: 1.5, glow: [0.3, 0.2, 0.1], deeper: { label: "How does the model write a reply?", how: "Watch one word being chosen, or move the slider yourself.", back: "Back to the park", name: "How it writes", line: "A language model writes one word at a time. This is how it picks each one.", truth: "The steps are how such a model works, and 28 is the number of layers in the one I tested. The sentence and the brightness are drawn for explanation, not recorded.", make: layers } },
   { id: "diffusion", read: "Read the diffusion study", how: "Choose a view, then move the slider and watch the pins.", name: "Diffusion", line: "Attention lowered the average error. Under heavy noise, the pen strokes got worse.", truth: "The digit in the bubble is drawn by this page. It is not an output of my models.", to: "/research/diffusion", make: digit, glow: [0.34, 0.3, 0.24] },
   { id: "boundary", read: "Read the wine study", how: "Choose a group of wines. Then point at any bead to see how it was judged.", name: "The boundary", line: "My best classifier judged 268 of 1,189 wines wrongly.", truth: "The counts are my results. The positions are illustrative.", to: "/projects/wine-quality", make: boundary, glow: [0.16, 0.22, 0.34] },
@@ -138,16 +140,43 @@ export async function loadScene(model, uniforms, small) {
   return { scene: gltf.scene, nodes, map, upgrade };
 }
 
+/* What stands behind the park: low sun in the mist, and two rows of far trees. It thins out before the glass, and is gone once somebody is inside. */
+function beyond(uniforms) {
+  const m = new Mesh(new PlaneGeometry(2.1, 2.1), new ShaderMaterial({ uniforms, transparent: true, depthWrite: false,
+    vertexShader: "varying vec3 vL, vAt; void main() { vL = position; vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+    fragmentShader: `varying vec3 vL, vAt; uniform vec4 uClip; uniform float uSize, uGain, uTime; ${NOISE}
+      float row(float x, float s, float seed) { return 0.55 * fbm(vec3(x * s, seed, 1.7)) + 0.10 * vnoise(vec3(x * s * 7.0, seed, 4.1)); }
+      void main() { float o = length(vAt - uClip.xyz) / uClip.w; float open = uClip.w / (uSize * 0.975); if (o > 1.0 || open > 1.9) discard; float x = vL.x, y = vL.y + 0.30;
+        vec2 s = vec2(x - 0.30, (y - 0.20) * 1.15); float sun = exp(-dot(s, s) * 5.2); float drift = fbm(vec3(x * 2.0 - uTime * 0.012, y * 4.5, 2.0));
+        vec3 c = mix(vec3(0.020, 0.021, 0.013), vec3(0.190, 0.118, 0.046), sun) * (0.62 + 0.62 * drift); float a = (0.30 + 0.62 * sun) * exp(-max(0.0, y) * 1.5);
+        float far = smoothstep(0.02, -0.02, y - row(x, 2.6, 3.0) * 0.52 + 0.02); c = mix(c, mix(vec3(0.020, 0.021, 0.012), vec3(0.088, 0.060, 0.026), sun), far * 0.75); a = max(a, far * 0.72);
+        float near = smoothstep(0.015, -0.015, y - row(x + 4.0, 3.6, 9.0) * 0.36 + 0.06); c = mix(c, mix(vec3(0.009, 0.011, 0.006), vec3(0.034, 0.028, 0.013), sun), near * 0.8); a = max(a, near * 0.8);
+        a *= smoothstep(0.90, 0.52, length(vL.xy * vec2(1.0, 0.94))) * smoothstep(-0.16, 0.02, y) * (1.0 - smoothstep(1.1, 1.8, open)); gl_FragColor = vec4(c * uGain, a); }` }));
+  m.position.z = -0.52; m.renderOrder = -1; return m;
+}
+
+/* Specks in the air of a world, each at its own depth: pollen in the low sun of the garden, stars behind the Earth. */
+export function specks(uniforms, { n, size, colour, box, rise = 0, twinkle = 0.5 }) {
+  const r = rand(77 + n); const at = new Float32Array(n * 3); const how = new Float32Array(n * 2);
+  for (let i = 0; i < n; i += 1) { at.set(box(r), i * 3); how.set([r(), r()], i * 2); }
+  const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(at, 3)); g.setAttribute("how", new BufferAttribute(how, 2));
+  const m = new Points(g, new ShaderMaterial({ uniforms: { ...uniforms, uSpeck: { value: size }, uC: { value: new Color(...colour) }, uRise: { value: rise }, uTwinkle: { value: twinkle } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: "attribute vec2 how; uniform float uTime, uSize, uSpeck, uRise, uTwinkle; varying vec3 vAt; varying float vL; void main() { vec3 p = position; float t = uTime * (0.35 + how.y); p += uRise * vec3(sin(t * 0.7 + how.x * 40.0), sin(t * 0.43 + how.y * 60.0), cos(t * 0.5 + how.x * 25.0)); vec4 w = modelMatrix * vec4(p, 1.0); vAt = w.xyz; vL = (0.35 + 0.65 * how.x) * (1.0 - uTwinkle * (0.5 + 0.5 * sin(t * 1.9 + how.x * 90.0))); gl_Position = projectionMatrix * viewMatrix * w; gl_PointSize = clamp(uSpeck * (0.5 + how.y) * uSize * projectionMatrix[1][1] * 900.0 / gl_Position.w, 1.0, 14.0); }",
+    fragmentShader: "uniform vec4 uClip; uniform vec3 uC; uniform float uGain; varying vec3 vAt; varying float vL; void main() { float o = length(vAt - uClip.xyz) / uClip.w; if (o > 1.0) discard; float d = length(gl_PointCoord - 0.5); float a = exp(-d * d * 22.0) * vL * (1.0 - smoothstep(0.7, 0.96, o)); gl_FragColor = vec4(uC * uGain * a, a); }" }));
+  m.renderOrder = 3; m.frustumCulled = false; return m;
+}
+const pollen = (uniforms) => specks(uniforms, { n: 46, size: 0.0085, colour: [0.62, 0.42, 0.18], rise: 0.05, box: (r) => [-0.55 + 1.15 * r(), -0.34 + 0.72 * r(), -0.3 + 0.75 * r()] });
+
 /** A world scaled so that its glass has radius 1. */
 export async function makeWorld(w, small) {
   const uniforms = shared();
   const group = new Group();
-  if (w.make) { const made = w.make(uniforms, small); group.add(made.object); return { group, uniforms, step: made.step, api: made.api }; }
+  if (w.make) { const made = await w.make(uniforms, small); group.add(made.object); return { group, uniforms, step: made.step, api: made.api, upgrade: made.upgrade }; }
   const { scene, nodes, upgrade } = await loadScene(w.model, uniforms, small);
   const k = 1 / w.fit;
   const turn = new Group();
   scene.scale.setScalar(k); scene.position.set(-w.at[0] * k, -w.at[1] * k, -w.at[2] * k);
-  turn.rotation.y = w.turn; turn.add(scene); group.add(turn);
+  turn.rotation.y = w.turn; turn.add(scene); group.add(turn); if (w.id === "relevia") group.add(beyond(uniforms), pollen(uniforms));
   let extra; let api;
   if (w.model === "study") { nodes.surface.visible = false; const live = surface(uniforms); live.object.position.set(0.02, 1.36, 0); scene.add(live.object); extra = live.step; api = live.api; }
   const act = extra ?? ACTS[w.model]?.(nodes);
@@ -200,7 +229,7 @@ function digit(uniforms, small) {
     /** 784 brightnesses to hold, or nothing to go back to dreaming. `marks` colours pins: above 0 for worse, below for better. */
     show(values, marks) { manual = values ? 1 : 0; tinted = marks ? 1 : 0; if (values) goal = { values, marks }; },
   };
-  return { object, api, step(t, h, dt) { const k = 1 - Math.exp(-9 * dt); own.uManual.value += (manual - own.uManual.value) * k * 0.6; own.uTint.value += (tinted - own.uTint.value) * k * 0.6; if (goal && manual) { const s = set.array; for (let i = 0; i < 784; i += 1) { s[i * 2] += (goal.values[i] - s[i * 2]) * k; s[i * 2 + 1] += ((goal.marks?.[i] ?? 0) - s[i * 2 + 1]) * k; } set.needsUpdate = true; } own.uTime.value = t; own.uMix.value = smooth(0.12, 0.95, 0.5 - 0.5 * Math.cos(t * 0.33)) * (1 - h * 0.97); object.rotation.y = -0.42 + Math.sin(t * 0.25) * 0.22; object.rotation.x = 0.1; } };
+  return { object, api, step(t, h, dt) { const k = 1 - Math.exp(-9 * dt); own.uManual.value += (manual - own.uManual.value) * k * 0.6; own.uTint.value += (tinted - own.uTint.value) * k * 0.6; if (goal && manual) { const s = set.array; for (let i = 0; i < 784; i += 1) { s[i * 2] += (goal.values[i] - s[i * 2]) * k; s[i * 2 + 1] += ((goal.marks?.[i] ?? 0) - s[i * 2 + 1]) * k; } set.needsUpdate = true; } own.uTime.value = t; own.uMix.value = smooth(0.5, 1, 0.5 - 0.5 * Math.cos(t * 0.33)) * (1 - h * 0.97); object.rotation.y = -0.42 + Math.sin(t * 0.25) * 0.22; object.rotation.x = 0.1; } };
 }
 
 /*

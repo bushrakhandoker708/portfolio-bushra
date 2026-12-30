@@ -17,7 +17,7 @@
 .drift li:nth-child(even) .glass { grid-area: 1 / 1; justify-self: start; }
 .drift li:nth-child(even) .drift__words { grid-area: 1 / 2; }
 .drift li + li { margin-top: clamp(-5rem, -3vw, 0rem); }
-.drift h2 { font-size: clamp(2.6rem, 5.2vw, 5.5rem); font-weight: 300; line-height: 0.92; letter-spacing: 0; max-width: none; }
+.drift h2 { font-size: min(var(--opening), clamp(2.5rem, 5.2vw, 5.5rem)); font-weight: 300; line-height: 0.92; letter-spacing: 0; max-width: none; }
 .drift__kind { margin-bottom: 1rem; color: rgb(var(--accent)); font-size: var(--small); }
 .drift__line { margin-top: 1.2rem; font: 400 clamp(1.375rem, 2vw, 1.875rem)/1.25 var(--face); }
 .drift__more { margin-top: 1rem; max-width: 30rem; color: rgb(var(--muted)); font-size: 1rem; }
@@ -38,12 +38,11 @@
   .drift li + li { margin-top: 3.5rem; } .drift li::before, .drift li:nth-child(even) .drift__world::before { background: radial-gradient(ellipse 80% 40% at 50% 26%, rgb(var(--glow) / 0.2), transparent 72%); }
 }
 /* The header of the Projects page shares its first screen with the first world. */
-@media (min-width: 761px) { [data-page="/projects"] .page-header { padding-bottom: 0; } .drift li:first-child { margin-top: clamp(-9rem, -8vw, -2rem); } }
+[data-page="/projects"] .page-header__grid { padding-bottom: 0; }
+@media (min-width: 761px) { .drift li:first-child { margin-top: clamp(-9rem, -8vw, -2rem); } }
 
-/* At a crossing the next world waits at the far side of the words. */
-.further .glass { position: absolute; top: 50%; width: clamp(11rem, 21vw, 21rem); max-width: none; translate: 0 -50%; transition: scale 0.9s var(--ease-out); }
-.further a .glass { right: -2.5rem; } .further a + a .glass { right: auto; left: -2.5rem; }
+/* At a crossing the next world stands whole at the far side of the words. */
+.further .glass { flex: none; width: clamp(9.5rem, 17.5vw, 18rem); max-width: none; transition: scale 0.9s var(--ease-out); }
 .further a:hover .glass { scale: 1.04; }
-.further a > :not(.glass) { position: relative; max-width: 62%; }
-@media (max-width: 760px) { .further a + a .glass { left: auto; right: -2.5rem; } .further .glass { width: 10rem; } }
+@media (max-width: 760px) { .further .glass { width: min(8.5rem, 32vw); } }
 .next-up .glass { width: min(100%, 26rem); justify-self: end; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }

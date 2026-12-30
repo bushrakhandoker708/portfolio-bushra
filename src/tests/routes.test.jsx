@@ -9,7 +9,7 @@ import { page as diffusion } from "../diffusion/page.js";
 const renderAt = (path) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 
 // Three pages are documents of their own, outside the React app.
-const OWN = ["/", "/research/relevia", "/research/diffusion", "/projects/wayletter"];
+const OWN = ["/", "/research/relevia", "/research/diffusion", "/projects/wayletter", "/projects/phycode"];
 const home = () => { document.body.innerHTML = readFileSync("src/universe/index.html", "utf8").replace(/^[^]*<body>/, "").replace(/<script[^]*$/, ""); };
 
 describe("public routes", () => {

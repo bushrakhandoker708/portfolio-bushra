@@ -28,7 +28,6 @@ const REPOS = [
   ["relevia", "relevia"],
   ["relevia-research", "relevia-research"],
   ["HEXALOCK", "HEXALOCK"],
-  ["PhyCode", "PhyCode"],
   ["periodic_table_visualizer", "periodic_table_visualizer"],
   ["wine-quality-classification", "wine-quality-classification"],
 ];

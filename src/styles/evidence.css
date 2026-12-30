@@ -6,7 +6,12 @@
 
 .finding__also { margin-top: 0.9rem; padding-left: 1rem; max-width: 36rem; border-left: 2px solid rgb(var(--accent) / 0.6); color: rgb(var(--muted)); text-wrap: pretty; }
 
-.evidence { display: grid; gap: var(--gap-block); padding-block: calc(var(--gap-part) * 0.75); border-top: 1px solid rgb(var(--ink) / 0.14); }
+.study-index li { border-top: 1px solid rgb(var(--ink) / 0.16); } .study-index li:last-child { border-bottom: 1px solid rgb(var(--ink) / 0.16); }
+.study-index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1.5rem; align-items: baseline; padding-block: 0.85rem; color: rgb(var(--ink)); text-decoration: none; }
+.study-index strong { font-weight: 500; } .study-index b { font: 400 1.875rem/1 var(--face); font-variant-numeric: lining-nums; color: var(--lit); } .study-index li:last-child b { font-size: 1.375rem; }
+.study-index span { grid-column: 1 / -1; font-size: var(--small); line-height: 1.45; color: rgb(var(--muted)); } .study-index a:hover :is(strong, b) { color: var(--c-touch); }
+
+.evidence { scroll-margin-top: var(--header); display: grid; gap: var(--gap-block); padding-block: calc(var(--gap-part) * 0.75); border-top: 1px solid rgb(var(--ink) / 0.14); }
 .evidence__kind { font-size: 1rem; color: rgb(var(--accent)); }
 .evidence h2 { margin-top: 0.5rem; max-width: 20ch; }
 .evidence h2 a { color: inherit; text-decoration: none; } .evidence h2 a:hover { color: rgb(var(--accent)); }
@@ -17,7 +22,9 @@
 .evidence dd { color: rgb(var(--muted)); }
 .evidence .arrow-link { margin-top: 1.75rem; }
 @media (min-width: 1000px) {
-  .evidence { grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(3rem, 6vw, 7rem); align-items: center; }
+  .evidence { grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(3rem, 6vw, 7rem); align-items: start; }
+  /* The chart starts level with the question and stays beside the words while they are read. */
+  .evidence > .plot { position: sticky; top: calc(var(--header) + 2rem); padding-top: 2.4rem; }
   .evidence:nth-child(even) > .plot { order: -1; }
 }
 @media (max-width: 479px) { .evidence dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } }

@@ -109,8 +109,8 @@ export function Masked({ as: Tag = "h2", children, ...rest }) {
 }
 
 /**
- * Page heading block. `visual` sits beside the heading on wide screens and
- * below it on phones.
+ * How a page opens: the title, then its words. On wide screens the words stand
+ * beside the title; with a `visual` they stay under it and the visual is beside.
  */
 export function PageHeader({ eyebrow, title, children, visual, accent }) {
   return (
@@ -119,9 +119,9 @@ export function PageHeader({ eyebrow, title, children, visual, accent }) {
         <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
           <h1 className="page-header__title">{title}</h1>
-          {children && <div className="mt-7">{children}</div>}
         </div>
-        {visual && <div className="min-w-0">{visual}</div>}
+        {children && <div className="page-header__words">{children}</div>}
+        {visual && <div className="page-header__visual min-w-0">{visual}</div>}
       </div>
     </header>
   );
@@ -153,15 +153,14 @@ export function PageIndex({ items, accent }) {
   const [here, setHere] = useState(null);
   const list = useRef(null);
   useEffect(() => {
+    const parts = items.map(([id]) => document.getElementById(id)).filter(Boolean);
+    // The last section that has reached the upper part of the screen; above the first, none. Measured
+    // rather than remembered, so a jump back to the top clears the mark too.
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) setHere(e.target.id);
-        // Scrolled back above the first section: nothing is current.
-        else if (e.target.id === items[0][0] && e.boundingClientRect.top > 0) setHere(null);
-      }),
+      () => setHere(parts.filter((el) => el.getBoundingClientRect().top <= window.innerHeight * 0.35).pop()?.id ?? null),
       { rootMargin: "-25% 0px -65% 0px" },
     );
-    items.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    parts.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [items]);
   useEffect(() => {

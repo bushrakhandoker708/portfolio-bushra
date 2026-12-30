@@ -1,0 +1,12 @@
+/*
+ * The Earth with the launches of a binary search around it, on the case study and on the Projects
+ * page. --r is the Earth's radius and --x --y its centre, so picture and paths share one scale.
+ */
+.orbit-sky { position: absolute; inset: 0; pointer-events: none; }
+.orbit-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1px 1px at 12% 18%, #fff9, #fff0), radial-gradient(1px 1px at 31% 62%, #fff6, #fff0), radial-gradient(1.4px 1.4px at 47% 11%, #fff8, #fff0), radial-gradient(1px 1px at 58% 34%, #fff7, #fff0), radial-gradient(1px 1px at 66% 8%, #fff6, #fff0), radial-gradient(1.5px 1.5px at 79% 22%, #fff8, #fff0), radial-gradient(1px 1px at 91% 41%, #fff7, #fff0), radial-gradient(1px 1px at 86% 6%, #fff5, #fff0), radial-gradient(1px 1px at 22% 84%, #fff5, #fff0), radial-gradient(1px 1px at 5% 47%, #fff6, #fff0); }
+.orbit-sky .earth { position: absolute; max-width: none; width: calc(var(--r) * 2.24); height: calc(var(--r) * 2.24); left: calc(var(--x) - var(--r) * 1.12); top: calc(var(--y) - var(--r) * 1.12); }
+.orbit-sky .orbits { position: absolute; width: calc(var(--r) * 2.2); height: calc(var(--r) * 3); left: var(--x); top: calc(var(--y) - var(--r) * 3); overflow: hidden; }
+.launch { fill: none; stroke: var(--gold, #e2b93b); stroke-width: 1.6; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.launch[data-ok="false"] { stroke: var(--teal, #4fc0b4); opacity: 0.65; }
+.orbit-sky .rocket { position: absolute; max-width: none; width: calc(var(--r) * 0.1); height: auto; aspect-ratio: 160 / 720; left: calc(var(--x) + var(--r) * var(--rx, 0.623)); top: calc(var(--y) - var(--r) * var(--ry, 1.499)); translate: -50% -50%; rotate: var(--ra, 56deg); }
+.orbit-sky .phi { position: absolute; height: auto; }

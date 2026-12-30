@@ -1,8 +1,9 @@
 /*
- * One way through the whole site, in the order of the bubbles on the homepage. Every page ends
+ * One way through the whole site, PhyCode first and then in the order of the bubbles on the homepage. Every page ends
  * with the step before and the step after it, so no page is the end of the road.
  */
 export const WAY = [
+  ["/projects/phycode", "PhyCode", "Algorithms you can launch, drive and question"],
   ["/research/relevia", "Relevia", "Judging a small language model"],
   ["/research/diffusion", "Diffusion", "What attention does to handwriting"],
   ["/projects/wine-quality", "The wine study", "Three classifiers and what accuracy hides"],
@@ -13,16 +14,16 @@ export const WAY = [
   ["/archive", "Paint and clay", "Paintings and a chess set"],
   ["/journey", "My journey", "How mathematics, making and computing met"],
 ];
-/* Pages beside the main way: where each one leads. */
+/* Pages beside the main way: a smaller way out, then where the page leads. */
 const BESIDE = {
-  "/research": ["/research/relevia", "/research/diffusion"], "/research/brfss": ["/research", "/projects/wine-quality"], "/projects": ["/projects/hexalock", "/projects/studybuddy"], "/projects/relevia-app": ["/research/relevia", "/projects/studybuddy"],
-  "/overview": ["/cv", "/research"], "/cv": ["/overview", "/contact"], "/about": ["/journey", "/thinking"], "/thinking": ["/research", "/about"], "/contact": ["/about", "/projects"],
+  "/research": ["/projects/phycode", "/research/relevia"], "/research/brfss": ["/research", "/projects/wine-quality"], "/projects": ["/projects/hexalock", "/projects/phycode"], "/projects/relevia-app": ["/research/relevia", "/projects/studybuddy"],
+  "/overview": ["/cv", "/research"], "/cv": ["/overview", "/contact"], "/about": ["/thinking", "/journey"], "/thinking": ["/research", "/about"], "/contact": ["/about", "/projects"],
 };
-const OTHER = { "/research": ["Research", "Both studies, and what comes next"], "/projects": ["Projects", "Everything I have built"], "/overview": ["Academic overview", "The whole portfolio on one page"], "/cv": ["CV", "One page, also as a PDF"], "/about": ["About me", "Who I am"], "/thinking": ["How I think", "Looking past the average"], "/contact": ["Contact", "Write to me"] };
+const OTHER = { "/research": ["Research", "Four studies, and what comes next"], "/projects": ["Projects", "Everything I have built"], "/overview": ["Academic overview", "The whole portfolio on one page"], "/cv": ["CV", "One page, also as a PDF"], "/about": ["About me", "Who I am"], "/thinking": ["How I think", "Looking past the average"], "/contact": ["Contact", "Write to me"] };
 export const step = (to) => { const w = WAY.find((x) => x[0] === to); const [title, line] = w ? w.slice(1) : OTHER[to]; return { to, title, line }; };
 /** The two steps to offer at the end of a page: [{ to, title, line, label }, …]. */
 export function around(path) {
   const at = path.replace(/\/$/, ""); const i = WAY.findIndex((w) => w[0] === at);
   if (i >= 0) return [{ ...step(WAY[(i + WAY.length - 1) % WAY.length][0]), label: "Before this" }, { ...step(WAY[(i + 1) % WAY.length][0]), label: "Next" }];
-  return (BESIDE[at] ?? ["/research", "/projects"]).map((to) => ({ ...step(to), label: "Go on to" }));
+  return (BESIDE[at] ?? ["/research", "/projects"]).map((to, i) => ({ ...step(to), label: i ? "Go on to" : "Also" }));
 }

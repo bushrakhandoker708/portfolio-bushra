@@ -4,6 +4,7 @@ import { diffusion, lead } from "../data/diffusion";
 import { STEPS, corrupt, normals } from "../data/diffusion/math";
 import read100 from "../data/diffusion/read.json";
 import { hope, stops, strands } from "../data/journey";
+import { middle, narrow, left, speedOf, summit, COUNT } from "../phycode/orbit";
 import { records, FIELDS } from "../data/records";
 import { projects } from "../data/projects";
 import { parse } from "../lib/expression";
@@ -16,21 +17,21 @@ import { ASKED, REPLIED, spec } from "./lib/worlds";
  * What a visitor can do inside each world. A panel gets the world it belongs to, writes its
  * controls into the page, and may answer pointing (`over`), touching (`tap`) and leaving.
  */
-const el = (tag, props = {}, ...kids) => {
+export const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else if (v === true) e.setAttribute(k, ""); else if (v !== false && v != null) e.setAttribute(k, v);
   e.append(...kids.flat().filter((x) => x != null && x !== false)); return e;
 };
 const button = (text, onclick, props = {}) => el("button", { type: "button", onclick, ...props }, text);
 const outside = (href) => (/^https?:/.test(href) ? { rel: "noreferrer" } : {});
-const link = ([label, href]) => el("a", { href, ...outside(href) }, label);
+export const link = ([label, href]) => el("a", { href, ...outside(href) }, label);
 /** A row of words of which one is chosen. */
-const choice = (label, options, pick, first = 0) => {
+export const choice = (label, options, pick, first = 0) => {
   const set = el("div", { class: "choice", role: "group", "aria-label": label });
   const on = (i) => [...set.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
   set.append(...options.map((text, i) => button(text, () => { on(i); pick(i); }))); on(first); return set;
 };
-const say = (extra = "") => el("p", { class: `said ${extra}`, role: "status" });
+export const say = (extra = "") => el("p", { class: `said ${extra}`, role: "status" });
 
 /** A study answered question by question, the same ten for each. */
 function evidence(id) {
@@ -50,6 +51,27 @@ function relevia({ el: box, world, page, changed, side, look, still }) {
   const turn = () => { const on = letter.hidden; letter.hidden = !on; b.textContent = on ? "Fold the letter" : "Open the letter"; b.setAttribute("aria-expanded", on); world.api.open(on); look(on ? new Vector3(0.02, 0.0, 0.5) : null, 0.5, on ? [0, 0] : null); document.querySelector("[data-how]").textContent = on ? "Click the letter again to fold it away." : spec("relevia").how; if (still) for (let i = 0; i < 4; i += 1) changed(); };
   box.append(b, letter); side.append(evidence("relevia")); const on = (x, y) => page.part(x, y) === "letter";
   return { over(x, y, stage) { stage.style.cursor = on(x, y) ? "pointer" : ""; }, tap(x, y) { if (on(x, y)) turn(); }, leave() { world.api.open(false); document.querySelector("#stage").style.cursor = ""; } };
+}
+
+/** PhyCode's first mission: the slowest of 1,024 speeds that never falls back. */
+function mission({ el: box, world, changed, side, still }) {
+  let open = [0, COUNT - 1]; let tries = 0; const text = say(); const out = el("output", { for: "launch-speed" }); const km = (i) => `${speedOf(i).toFixed(2)} km/s`; const whole = (n) => Math.round(n).toLocaleString("en-GB");
+  const slide = el("input", { type: "range", min: 0, max: COUNT - 1, step: 1, value: 399, id: "launch-speed", oninput: () => { out.textContent = km(+slide.value); } });
+  const go = button("Launch", () => fire(+slide.value)); const mid = button("Launch the middle speed", () => fire(middle(open))); const again = button("Start again", () => { open = [0, COUNT - 1]; tries = 0; world.api.rest(); begin(); changed(); });
+  let shut = false; const busy = (on) => { shut = on; for (const b of [go, mid]) b.setAttribute("aria-disabled", on); }; // still in the tab order, so the focus stays where it is
+  const begin = () => { slide.value = 399; out.textContent = km(399); busy(false); text.textContent = "Find the slowest of 1,024 speeds that escapes. Ten launches are enough."; };
+  const fire = (i) => {
+    if (shut) return;
+    slide.value = i; out.textContent = km(i); busy(true); text.textContent = `Launching at ${km(i)}.`;
+    world.api.launch(i, ({ ok }) => {
+      const was = left(open); tries += 1; if (i >= open[0] && i <= open[1]) open = narrow(open, i); const now = left(open); const top = summit(speedOf(i));
+      const what = ok ? `${km(i)} escaped.` : `${km(i)} fell back${top < 5 ? "." : ` after climbing ${whole(top)} km.`}`;
+      text.textContent = now === 1 ? `${what} Found in ${tries} ${tries === 1 ? "launch" : "launches"}: ${km(open[0])} is the slowest that escapes.` : was === now ? `${what} You already knew that. ${whole(now)} speeds are left.` : `${what} ${whole(now)} speeds are left.`; busy(now === 1); if (now === 1) world.api.cheer();
+    }, still); changed();
+  };
+  box.append(el("div", { class: "dial" }, el("label", { for: "launch-speed" }, "Launch speed"), out, slide), el("p", { class: "doors" }, go, mid, again), text);
+  side.append(el("p", {}, "In PhyCode, students write this search in Python. The case study has two more experiments, the classifier and the model I rejected.")); begin();
+  return { leave() { world.api.rest(); } };
 }
 
 /** How one word after another is written, with the message standing in front of any layer the visitor likes. */
@@ -271,4 +293,4 @@ function path({ el: box, world, changed, look, side }) {
   return { leave() { world.api.select(null); } };
 }
 
-export const PANELS = { relevia, "relevia/deeper": writing, diffusion: digitWorld, boundary: wine, hexalock: locker, studybuddy: equation, bushal: checkout, wayletter: envelope, atelier: studio, journey: path };
+export const PANELS = { phycode: mission, relevia, "relevia/deeper": writing, diffusion: digitWorld, boundary: wine, hexalock: locker, studybuddy: equation, bushal: checkout, wayletter: envelope, atelier: studio, journey: path };

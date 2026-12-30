@@ -35,7 +35,7 @@ await browser.close();
 // The homepage and the pages with a scene of their own are shown as they are.
 const real = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--force_high_performance_gpu", "--ignore-gpu-blocklist"] });
 const own = await real.newPage({ viewport: { width: 1200, height: 630 } });
-for (const [name, path, ready, hide] of [["home", "/", '[data-all="yes"]', ".top, .hint"], ["relevia", "/research/relevia", '[data-park="live"]', ".bar, .title .doors, .title .meta, .seal span"], ["wayletter", "/projects/wayletter", ".tale[data-live]", ".bar, .title .doors, .intro-text"], ["diffusion", "/research/diffusion", ".scene[data-live]", ".bar, .title .doors, .title .meta, .title .try, [data-hold]"]]) {
+for (const [name, path, ready, hide] of [["home", "/", '[data-all="yes"]', ".hint"], ["relevia", "/research/relevia", '[data-park="live"]', ".bar, .title .doors, .title .meta, .seal span"], ["phycode", "/projects/phycode", ".orbits", ".bar, .title .doors, .ask, .program"], ["wayletter", "/projects/wayletter", ".tale[data-live]", ".bar, .title .doors, .intro-text"], ["diffusion", "/research/diffusion", ".scene[data-live]", ".bar, .title .doors, .title .meta, .title .try, [data-hold]"]]) {
   await own.goto(`${BASE}${path}`); await own.waitForSelector(ready); await own.addStyleTag({ content: `${hide} { visibility: hidden; }` }); await own.waitForTimeout(5000);
   await own.screenshot({ path: `public/og/${name}.jpg`, type: "jpeg", quality: 84 });
 }

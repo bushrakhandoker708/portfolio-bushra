@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!--head-start--><title>Bushra Khandoker. Computer Science, Swansea University</title>
-<meta name="description" content="I investigate how machine learning systems fail and build interactive software to explore why.">
+<meta name="description" content="I investigate how machine learning systems fail and build interactive tools to explore scientific questions.">
 <!--head-end-->
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../../node_modules/@fontsource/bellefair/files/bellefair-latin-400-normal.woff2"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="color-scheme" content="dark"><meta name="author" content="Bushra Khandoker"><meta name="theme-color" content="#12120e">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../node_modules/@fontsource/bellefair/files/bellefair-latin-400-normal.woff2"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="color-scheme" content="dark"><meta name="author" content="Bushra Khandoker"><meta name="theme-color" content="#080a0c"><script>try { if (!sessionStorage.getItem("universe") && !location.hash) document.documentElement.dataset.first = ""; sessionStorage.setItem("universe", "seen"); } catch { /* private window: no entrance */ }</script>
 <link rel="stylesheet" href="./a.css">
 </head>
 <body>
 <a class="skip" href="#work">Skip to the work</a>
 <header class="top">
   <nav aria-label="Main">
-    <a class="wide" data-keep href="/research">Research</a><a class="wide" data-keep href="/projects">Projects</a><a data-keep href="/overview">Academic overview</a><a data-keep href="/cv">CV</a><a class="wide" data-keep href="https://github.com/bushrakhandoker708" rel="noreferrer">GitHub</a>
-    <details class="more" data-keep><summary>Menu</summary><ul><li><a href="/research">Research</a></li><li><a href="/projects">Projects</a></li><li><a href="/journey">Journey</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="https://github.com/bushrakhandoker708" rel="noreferrer">GitHub</a></li></ul></details>
+    <a class="mark" data-keep href="/" aria-label="BK, Bushra Khandoker, home"><span aria-hidden="true">B<i>K</i></span></a>
+    <a class="wide" data-keep href="/research">Research</a><a class="wide" data-keep href="/projects">Projects</a><a class="wide" data-keep href="/overview">Academic overview</a><a class="wide" data-keep href="/about">About</a><a class="wide" data-keep href="/cv">CV</a><a class="wide" data-keep href="/contact">Contact</a>
+    <details class="more slim" data-keep><summary><span class="shut">Menu</span><span class="shown">Close</span></summary><div><ul><li><a href="/research">Research</a></li><li><a href="/projects">Projects</a></li><li><a href="/overview">Academic overview</a></li><li><a href="/about">About</a></li><li><a href="/cv">CV</a></li><li><a href="/contact">Contact</a></li></ul><ul class="also"><li><a href="/journey">Journey</a></li><li><a href="/thinking">How I think</a></li><li><a href="https://github.com/bushrakhandoker708" rel="noreferrer">GitHub</a></li></ul></div></details>
   </nav>
 </header>
 <div class="sky"><canvas id="universe" aria-hidden="true"></canvas><nav id="gates" aria-label="Worlds"></nav></div>
@@ -23,14 +24,25 @@
       <p class="place" data-keep>Computer Science<b> · </b>Swansea University</p>
       <h1><span data-keep><i>B</i>ushra</span> <span data-keep class="red"><i>K</i>handoker</span></h1>
       <div class="who" data-keep>
-        <p class="claim">I investigate how machine learning systems fail and build interactive software to explore why.</p>
-        <p class="ways first"><a href="/research">Explore research</a><a href="/cv">View CV</a></p>
+        <p class="claim">I investigate how machine learning systems fail and build interactive tools to explore scientific questions.</p>
+        <p class="ways first"><a class="lead" href="/research">Explore my research<i aria-hidden="true">↗</i></a><a href="/cv">View CV<i aria-hidden="true">↗</i></a></p>
       </div>
     </div>
     <div class="hints" data-keep>
-      <p class="hint guide"><span class="wide">Click a bubble to step inside, or scroll to visit all nine.</span><span class="slim">Tap a bubble to step inside, or scroll on.</span></p>
+      <p class="hint guide"><span class="wide">Select a world to explore, or scroll to visit all ten.</span><span class="slim">Tap a world to explore</span></p>
       <p class="hint" data-hint>Hold an empty place to blow a bubble.</p>
     </div>
+  </section>
+  <section class="asking" aria-labelledby="asking">
+    <h2 id="asking">Questions I am currently exploring.</h2>
+    <ol>
+      <li><div><h3>Reliable machine learning</h3><p>How can intelligent systems recognise uncertainty and respond appropriately when they might be wrong?</p><p class="ways"><a href="/research">See the studies</a></p></div>
+        <figure data-figure="cases"><figcaption>PhyCode’s classifier on 150 test cases: 89 answered rightly, 9 wrongly, and 52 met with a question.</figcaption></figure></li>
+      <li><div><h3>Scientific computing</h3><p>How can computational models make abstract scientific concepts observable and interactive?</p><p class="ways"><a href="/projects/phycode">Read the PhyCode case study</a></p></div>
+        <figure data-figure="launches"><figcaption>Four launches computed by PhyCode’s simulation. Two fall back and two escape.</figcaption></figure></li>
+      <li><div><h3>Human-centred artificial intelligence</h3><p>How can intelligent systems provide meaningful assistance while protecting privacy, safety and human autonomy?</p><p class="ways"><a href="/research/relevia">Read the Relevia study</a></p></div>
+        <figure data-figure="checks"><figcaption>What a message passes through in Relevia before a reply is shown.</figcaption></figure></li>
+    </ol>
   </section>
   <div id="work" class="journey" tabindex="-1"></div>
   <section class="person" aria-labelledby="person">
@@ -43,18 +55,19 @@
       <h2 id="person"><span>I look for </span><span>what the </span><span class="red">average </span><span>leaves out.</span></h2>
       <p>I am a final-year Computer Science student at Swansea University, investigating how machine learning models behave beyond aggregate performance metrics. I build experimental systems to understand where models succeed, where they fail, and why.</p>
       <p>Before computing there were mathematics and physics olympiads, paint and clay. They are still here.</p>
-      <p class="ways"><a href="/about">About me</a><a href="/thinking">How I think</a><a href="/contact">Contact</a></p>
+      <p class="ways"><a href="/about">About me</a><a href="/thinking">How I think</a><a href="/journey">My journey</a><a href="/contact">Contact</a><a href="https://github.com/bushrakhandoker708" rel="noreferrer">GitHub</a></p>
     </div>
   </section>
 </main>
-<nav class="rail" aria-label="The nine worlds"></nav>
+<nav class="rail" aria-label="The ten worlds"></nav>
 <div id="stage" aria-hidden="true"></div>
 <aside id="inside" aria-hidden="true" aria-label="Inside this world" tabindex="-1" inert>
   <div class="page">
-    <p class="steps"><button type="button" data-back>Back to the universe</button><a data-next data-enter="relevia" href="#relevia"></a></p>
+    <p class="steps"><button type="button" data-back>Back to the universe</button><a data-next data-enter="phycode" href="#phycode"></a></p>
     <p data-count></p>
+    <p data-field></p>
     <h2></h2><p data-line></p>
-    <p class="onward"><a data-go class="main" href="/">Read more</a></p>
+    <div data-facts></div>
     <p data-how></p>
     <p data-wait class="fine" hidden>This world is on its way.</p>
     <div data-work></div>
