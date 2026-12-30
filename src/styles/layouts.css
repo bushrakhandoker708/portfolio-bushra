@@ -87,6 +87,10 @@
 
 /* ---------- The gallery: one lit work, then the rest hung at different heights ---------- */
 .lead-work { display: grid; gap: 2.5rem clamp(2rem, 6vw, 7rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem); }
+/* The crystals behind the art page. They hang in the backdrop, so the paintings and the words pass in front of them. */
+.crystals { position: absolute; inset: 0 0 auto; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.2s; } .crystals[data-on="yes"] { opacity: 1; }
+html[data-crystal] { cursor: pointer; } html[data-crystal="held"], html[data-crystal="held"] * { cursor: grabbing; }
+.playroom { min-height: min(78svh, 46rem); } @media print { .playroom, .lead-work .scene-toggle { display: none; } }
 .hung { display: block; position: relative; text-align: left; }
 .hung img { display: block; width: 100%; height: auto; }
 .hung__frame { display: block; outline: 1px solid rgb(var(--ink) / 0.16); outline-offset: -1px;

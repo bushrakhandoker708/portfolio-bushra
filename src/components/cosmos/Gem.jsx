@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { relevia } from "../../data/research";
+import { COLOURS } from "./colours";
 
 /*
  * Small interactive 3D pieces for page headers, one per subject. Each is a
@@ -14,7 +15,6 @@ import { relevia } from "../../data/research";
  *   balls    Relevia's breathing page: glossy balls floating with no gravity,
  *            spreading out on the in-breath and gathering on the out-breath
  *   hex      six locker compartments that open and close
- *   crystals wireframe crystals; tap to energise, triple-tap to burst into bubbles
  *   routing  Relevia's safety routing: the 42 held-out messages through the
  *            S0, S1 or S2 detector, split exactly as each detector split them
  *   projects the four project stories as small objects; tap one to bring it forward
@@ -26,28 +26,7 @@ import { relevia } from "../../data/research";
  * A scene can report one line of live text (onInfo), shown under it.
  */
 
-export const COLOURS = {
-  teal: "#a0c4ac",
-  gold: "#e6bd7c",
-  rose: "#d4695e",
-  sky: "#a8bcbe",
-  lavender: "#d0ac9e",
-  mauve: "#c8b0a0",
-  champagne: "#eadfcb",
-};
 const damp = THREE.MathUtils.damp;
-
-// Shared with every scene: whether the visitor has interacted yet. Idle motion
-// (spinning) only runs before that; reactions to a tap still play.
-const Interaction = createContext(null);
-const useIdle = () => {
-  const drag = useContext(Interaction);
-  const k = useRef(1);
-  return (dt) => {
-    k.current = drag?.current.touched ? damp(k.current, 0, 4, dt) : 1;
-    return k.current;
-  };
-};
 
 /**
  * Turns slowly by itself until the visitor first touches, clicks or drags it
@@ -77,16 +56,6 @@ function Turntable({ drag, spin = 0.2, children }) {
     <group ref={outer}>
       <group ref={inner}>{children}</group>
     </group>
-  );
-}
-
-function Edges({ geometry, colour, opacity = 0.9 }) {
-  const edges = useMemo(() => new THREE.EdgesGeometry(geometry, 12), [geometry]);
-  useEffect(() => () => edges.dispose(), [edges]);
-  return (
-    <lineSegments geometry={edges}>
-      <lineBasicMaterial color={colour} transparent opacity={opacity} />
-    </lineSegments>
   );
 }
 
@@ -182,145 +151,6 @@ function Surface() {
           <sphereGeometry args={[0.11, 16, 12]} />
           <meshBasicMaterial color={CRIT_COLOUR[c.kind]} />
         </mesh>
-      ))}
-    </group>
-  );
-}
-
-/* ---------- crystals: energise, then burst into bubbles ---------- */
-const CRYSTAL_GEOS = [
-  new THREE.OctahedronGeometry(0.6, 0),
-  new THREE.IcosahedronGeometry(0.55, 0),
-  new THREE.DodecahedronGeometry(0.5, 0),
-  new THREE.TetrahedronGeometry(0.62, 0),
-];
-const CRYSTAL_COLOURS = [COLOURS.lavender, COLOURS.gold, COLOURS.sky, COLOURS.teal, COLOURS.rose];
-
-function Burst({ origin, colour, onDone }) {
-  const group = useRef(null);
-  const parts = useMemo(
-    () =>
-      Array.from({ length: 14 }, () => ({
-        v: new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 2 + 0.6, (Math.random() - 0.5) * 2.4),
-        s: 0.06 + Math.random() * 0.12,
-      })),
-    [],
-  );
-  const age = useRef(0);
-  useFrame((_, dt) => {
-    age.current += dt;
-    const g = group.current;
-    if (!g) return;
-    g.children.forEach((child, i) => {
-      const p = parts[i];
-      child.position.addScaledVector(p.v, dt);
-      p.v.multiplyScalar(Math.pow(0.5, dt));
-      p.v.y += 0.4 * dt;
-      child.material.opacity = Math.max(0, 0.85 - age.current / 2.6);
-    });
-    if (age.current > 2.6) onDone();
-  });
-  return (
-    <group ref={group} position={origin}>
-      {parts.map((p, i) => (
-        <mesh key={i} scale={p.s}>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshPhysicalMaterial color={colour} roughness={0.05} clearcoat={1} transparent opacity={0.85} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Crystal({ position, geo, colour, onBurst }) {
-  const ref = useRef(null);
-  const mat = useRef(null);
-  const energy = useRef(0);
-  const taps = useRef([]);
-  const [gone, setGone] = useState(false);
-  const grow = useRef(1);
-  useEffect(() => {
-    if (!gone) return undefined;
-    const id = window.setTimeout(() => {
-      grow.current = 0;
-      setGone(false);
-    }, 3200);
-    return () => window.clearTimeout(id);
-  }, [gone]);
-  const idle = useIdle();
-  const bob = useRef(0);
-  useFrame((state, dt) => {
-    const m = ref.current;
-    if (!m) return;
-    const k = idle(dt);
-    energy.current = damp(energy.current, 0, 1.6, dt);
-    grow.current = damp(grow.current, 1, 3, dt);
-    m.rotation.x += dt * (0.25 * k + energy.current * 7);
-    m.rotation.y += dt * (0.35 * k + energy.current * 9);
-    bob.current += dt * 0.8 * k;
-    m.position.y = position[1] + Math.sin(bob.current + position[0]) * 0.15;
-    m.scale.setScalar(grow.current * (1 + energy.current * 0.3));
-    if (mat.current) mat.current.emissiveIntensity = 0.2 + energy.current * 2;
-  });
-  if (gone) return null;
-  return (
-    <group
-      ref={ref}
-      position={position}
-      onClick={(e) => {
-        e.stopPropagation();
-        energy.current = 1;
-        const now = performance.now();
-        taps.current = [...taps.current.filter((t) => now - t < 900), now];
-        if (taps.current.length >= 3) {
-          taps.current = [];
-          onBurst(ref.current.position.clone(), colour);
-          setGone(true);
-        }
-      }}
-    >
-      <mesh geometry={geo}>
-        <meshStandardMaterial
-          ref={mat}
-          color={colour}
-          emissive={colour}
-          emissiveIntensity={0.2}
-          transparent
-          opacity={0.28}
-          roughness={0.2}
-          metalness={0.4}
-        />
-      </mesh>
-      <Edges geometry={geo} colour={colour} />
-    </group>
-  );
-}
-function Crystals() {
-  const [bursts, setBursts] = useState([]);
-  const items = useMemo(
-    () =>
-      [
-        [-2.2, 0.4, 0],
-        [-0.8, -0.6, 0.6],
-        [0.6, 0.7, -0.3],
-        [2.0, -0.3, 0.2],
-        [-0.1, 0.1, 1.2],
-        [1.3, -1.0, 0.9],
-        [-1.6, -1.2, -0.5],
-      ].map((position, i) => ({
-        position,
-        geo: CRYSTAL_GEOS[i % CRYSTAL_GEOS.length],
-        colour: CRYSTAL_COLOURS[i % CRYSTAL_COLOURS.length],
-      })),
-    [],
-  );
-  return (
-    <group>
-      {items.map((c, i) => (
-        <Crystal key={i} {...c} onBurst={(origin, colour) => setBursts((b) => [...b, { id: performance.now(), origin, colour }])} />
-      ))}
-      {bursts.map((b) => (
-        <Burst key={b.id} origin={b.origin} colour={b.colour} onDone={() => setBursts((list) => list.filter((x) => x.id !== b.id))} />
       ))}
     </group>
   );
@@ -853,17 +683,16 @@ function Forest({ onInfo, params = {} }) {
 
 const SHAPES = {
   surface: Surface,
-  crystals: Crystals,
   routing: Routing,
   margin: Margin,
   forest: Forest,
 };
-const CAMERA_Z = { surface: 6.2, crystals: 6.2, routing: 6.4, margin: 6.2, forest: 7.4 };
+const CAMERA_Z = { surface: 6.2, routing: 6.4, margin: 6.2, forest: 7.4 };
 
 const SPIN = { surface: 0.12, routing: 0.05, margin: 0.1, forest: 0.05 };
 
-export default function Gem({ shape = "crystals", running = true, onInfo, params, onSelect, onReady }) {
-  const Shape = SHAPES[shape] ?? Crystals;
+export default function Gem({ shape = "surface", running = true, onInfo, params, onSelect, onReady }) {
+  const Shape = SHAPES[shape] ?? Surface;
   const drag = useRef({ vx: 0, vy: 0, rx: 0, down: false, x: 0, y: 0, touched: false });
   // Moving a slider counts as interacting: hold still so the change can be seen.
   const paramsKey = JSON.stringify(params ?? {});
@@ -904,11 +733,9 @@ export default function Gem({ shape = "crystals", running = true, onInfo, params
       <ambientLight intensity={0.6} />
       <directionalLight position={[4, 6, 5]} intensity={1.6} />
       <pointLight position={[-4, -2, 3]} intensity={18} color={COLOURS.lavender} />
-      <Interaction.Provider value={drag}>
-        <Turntable drag={drag} spin={SPIN[shape] ?? 0.2}>
-          <Shape onInfo={onInfo} params={params} onSelect={onSelect} />
-        </Turntable>
-      </Interaction.Provider>
+      <Turntable drag={drag} spin={SPIN[shape] ?? 0.2}>
+        <Shape onInfo={onInfo} params={params} onSelect={onSelect} />
+      </Turntable>
     </Canvas>
   );
 }

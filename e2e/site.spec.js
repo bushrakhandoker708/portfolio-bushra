@@ -480,3 +480,20 @@ test("PhyCode is one of the homepage's worlds and leads to its case study", asyn
   await expect(page.locator('.leg[data-leg="phycode"] a[href="/projects/phycode"]')).toHaveCount(1);
   await expect(page.locator(".rail [data-stop]")).toHaveCount(await page.locator("#gates a").count() + 1); // each world, and the way on
 });
+
+test("the crystals behind the art page can be played with, and never get in the way of the page", async ({ page, isMobile }) => {
+  await page.goto("/archive"); await page.evaluate(() => window.scrollTo(0, 60)); // on a phone they arrive with the first scroll
+  await page.waitForSelector('.cosmos .crystals[data-on="yes"]', { state: "attached", timeout: 20000 });
+  if (!isMobile) { // a visitor finds one by moving about: the pointer changes over it
+    const state = () => page.evaluate(() => document.documentElement.dataset.crystal ?? "");
+    await page.locator("#crystals").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(1200);
+    let found = null;
+    for (let y = 120; y < 860 && !found; y += 50) for (let x = 40; x < 1400 && !found; x += 50) { await page.mouse.move(x, y); await page.waitForTimeout(20); if (await state() === "over") found = [x, y]; }
+    expect(found).not.toBeNull();
+    await page.mouse.down(); await expect.poll(state).toBe("held"); await page.mouse.up(); await expect.poll(state).not.toBe("held");
+  }
+  await page.getByRole("button", { name: "Tap them all" }).click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.locator(".lead-work .hung").click(); await expect(page.locator("dialog[open]")).toBeVisible(); await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Pause the crystals" }).click(); await expect(page.getByRole("button", { name: "Let the crystals move" })).toBeVisible();
+});

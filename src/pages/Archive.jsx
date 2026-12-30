@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { artwork, ART_CATEGORIES, ART_PORTFOLIO } from "../data/archive";
 import { Section } from "../components/ui";
-import Scene3D from "../components/cosmos/Scene3D";
+import CrystalBackdrop from "../components/cosmos/CrystalBackdrop";
 
 /** Full-size viewer built on <dialog> (focus trap, Escape and backdrop handled natively). */
 function Lightbox({ item, onClose, onStep }) {
@@ -79,19 +79,26 @@ function Work({ item, onOpen, priority = false, note = false }) {
 export default function Archive() {
   const [filter, setFilter] = useState("All");
   const [openIndex, setOpenIndex] = useState(null);
+  const [crystals, setCrystals] = useState("waiting");
+  const [paused, setPaused] = useState(null); // null: whatever the visitor's own settings ask for
+  const field = useRef(null);
+  const calm = useReducedMotion();
+  const still = crystals === "on" && Boolean(paused ?? calm);
   const shown = filter === "All" ? WALL : artwork.filter((a) => a.medium === filter);
   const step = (d) => setOpenIndex((i) => (i === null ? i : (i + d + shown.length) % shown.length));
 
   return (
     <>
+      <CrystalBackdrop moving={crystals === "on" && !still && openIndex === null} api={field} onState={setCrystals} />
       <header className="wrap lead-work" data-accent="rose">
         <div>
           <h1>Painting, drawing, models and 3D</h1>
           <p className="lede mt-7">A collection of my paintings, drawings, handmade models and Blender renders. Open a piece to see it closer.</p>
-          <p className="mt-7">
+          <p className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href={ART_PORTFOLIO} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
               Visit my art portfolio<span className="sr-only"> (opens in a new tab)</span>
             </a>
+            <button type="button" className={`scene-toggle ${crystals === "on" ? "" : "invisible"}`} onClick={() => setPaused(!still)}>{still ? "Let the crystals move" : "Pause the crystals"}</button>
           </p>
         </div>
         <Work item={LEAD} onOpen={() => { setFilter("All"); setOpenIndex(WALL.indexOf(LEAD)); }} priority note />
@@ -131,9 +138,12 @@ export default function Archive() {
         </ul>
       </Section>
 
-      <Section id="crystals" title="Something to play with" accent="rose">
-        <Scene3D shape="crystals" label="Interactive faceted crystals with coloured edges" className="h-[310px] sm:h-[390px]" hint="Tap a crystal to energise it. Tap it three times quickly to turn it into bubbles." />
-      </Section>
+      {crystals !== "off" && (
+        <section id="crystals" aria-label="The crystals" className="wrap section playroom">
+          <p className="max-w-prose text-muted">Tap a crystal to energise it. Tap it three times quickly to turn it into bubbles.<span className="[@media(pointer:coarse)]:hidden"> You can also pick one up and throw it.</span></p>
+          <p className="mt-5"><button type="button" className="btn btn-quiet" onClick={() => { setPaused(false); field.current?.tapAll(); }}>Tap them all</button></p>
+        </section>
+      )}
 
       <Lightbox item={openIndex === null ? null : shown[openIndex]} onClose={() => setOpenIndex(null)} onStep={step} />
     </>

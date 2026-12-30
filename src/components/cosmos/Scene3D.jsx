@@ -1,5 +1,6 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { m } from "framer-motion";
+import SceneBoundary from "./SceneBoundary";
 
 const Gem = lazy(() => import("./Gem"));
 
@@ -69,13 +70,6 @@ function Slider({ id, control, index, onChange }) {
  * is rendered without WebGL or when the visitor prefers reduced motion; the
  * piece is decorative, and the hint text is only shown when it is there.
  */
-class SceneBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.onError(); }
-  render() { return this.state.failed ? null : this.props.children; }
-}
-
 export default function Scene3D({ shape, label, hint, className = "", poster, params: externalParams, onSelect }) {
   const box = useRef(null);
   const [mounted, setMounted] = useState(false);
